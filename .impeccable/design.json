@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-01T00:00:00.000Z",
+  "title": "Design System: Barely Fairy",
+  "extensions": {
+    "colorMeta": {
+      "petal-pink": {
+        "role": "primary",
+        "displayName": "Petal Pink",
+        "canonical": "oklch(71.2% 0.121 12.9)",
+        "tonalRamp": [
+          "oklch(15% 0.02 13)",
+          "oklch(25% 0.04 13)",
+          "oklch(35% 0.06 13)",
+          "oklch(45% 0.08 13)",
+          "oklch(55% 0.10 13)",
+          "oklch(65% 0.12 13)",
+          "oklch(75% 0.08 13)",
+          "oklch(85% 0.04 13)",
+          "oklch(95% 0.02 13)"
+        ]
+      },
+      "bloom-pink": {
+        "role": "primary",
+        "displayName": "Bloom Pink",
+        "canonical": "oklch(64.5% 0.142 16)",
+        "tonalRamp": [
+          "oklch(15% 0.03 16)",
+          "oklch(25% 0.05 16)",
+          "oklch(35% 0.07 16)",
+          "oklch(45% 0.09 16)",
+          "oklch(55% 0.11 16)",
+          "oklch(65% 0.14 16)",
+          "oklch(75% 0.10 16)",
+          "oklch(85% 0.05 16)",
+          "oklch(95% 0.02 16)"
+        ]
+      },
+      "berry-ink": {
+        "role": "neutral",
+        "displayName": "Berry Ink",
+        "canonical": "oklch(41% 0.078 13.3)",
+        "tonalRamp": [
+          "oklch(10% 0.02 13)",
+          "oklch(20% 0.04 13)",
+          "oklch(30% 0.06 13)",
+          "oklch(41% 0.078 13)",
+          "oklch(50% 0.07 13)",
+          "oklch(60% 0.05 13)",
+          "oklch(75% 0.03 13)",
+          "oklch(88% 0.02 13)",
+          "oklch(95% 0.01 13)"
+        ]
+      },
+      "blush-wash": {
+        "role": "neutral",
+        "displayName": "Blush Wash",
+        "canonical": "oklch(96.9% 0.015 12.5)",
+        "tonalRamp": [
+          "oklch(85% 0.005 12)",
+          "oklch(88% 0.008 12)",
+          "oklch(91% 0.010 12)",
+          "oklch(93% 0.012 12)",
+          "oklch(95% 0.014 12)",
+          "oklch(96.9% 0.015 12.5)",
+          "oklch(97.5% 0.012 12)",
+          "oklch(98.5% 0.008 12)",
+          "oklch(99.5% 0.004 12)"
+        ]
+      },
+      "rose-glow": {
+        "role": "neutral",
+        "displayName": "Rose Glow",
+        "canonical": "oklch(94.1% 0.03 12.5)",
+        "tonalRamp": [
+          "oklch(82% 0.01 12)",
+          "oklch(86% 0.015 12)",
+          "oklch(90% 0.02 12)",
+          "oklch(92% 0.025 12)",
+          "oklch(94.1% 0.03 12.5)",
+          "oklch(95.5% 0.025 12)",
+          "oklch(97% 0.015 12)",
+          "oklch(98.5% 0.008 12)",
+          "oklch(99.5% 0.004 12)"
+        ]
+      },
+      "dusty-rose": {
+        "role": "neutral",
+        "displayName": "Dusty Rose",
+        "canonical": "oklch(81% 0.09 11.5)",
+        "tonalRamp": [
+          "oklch(60% 0.03 11)",
+          "oklch(68% 0.05 11)",
+          "oklch(74% 0.07 11)",
+          "oklch(78% 0.08 11)",
+          "oklch(81% 0.09 11.5)",
+          "oklch(85% 0.07 11)",
+          "oklch(90% 0.04 11)",
+          "oklch(94% 0.02 11)",
+          "oklch(97% 0.01 11)"
+        ]
+      },
+      "rosewood": {
+        "role": "neutral",
+        "displayName": "Rosewood",
+        "canonical": "oklch(51.4% 0.113 17.5)",
+        "tonalRamp": [
+          "oklch(20% 0.04 18)",
+          "oklch(30% 0.06 18)",
+          "oklch(40% 0.08 18)",
+          "oklch(51.4% 0.113 17.5)",
+          "oklch(60% 0.08 18)",
+          "oklch(70% 0.06 18)",
+          "oklch(80% 0.04 18)",
+          "oklch(90% 0.02 18)",
+          "oklch(96% 0.01 18)"
+        ]
+      },
+      "lilac-mist": {
+        "role": "secondary",
+        "displayName": "Lilac Mist",
+        "canonical": "oklch(94.6% 0.033 307)",
+        "tonalRamp": [
+          "oklch(80% 0.01 307)",
+          "oklch(85% 0.015 307)",
+          "oklch(90% 0.02 307)",
+          "oklch(93% 0.028 307)",
+          "oklch(94.6% 0.033 307)",
+          "oklch(96% 0.025 307)",
+          "oklch(97.5% 0.015 307)",
+          "oklch(98.5% 0.008 307)",
+          "oklch(99.5% 0.004 307)"
+        ]
+      },
+      "seafoam": {
+        "role": "secondary",
+        "displayName": "Seafoam",
+        "canonical": "oklch(94% 0.04 163)",
+        "tonalRamp": [
+          "oklch(80% 0.01 163)",
+          "oklch(85% 0.02 163)",
+          "oklch(90% 0.03 163)",
+          "oklch(92% 0.035 163)",
+          "oklch(94% 0.04 163)",
+          "oklch(96% 0.03 163)",
+          "oklch(97.5% 0.02 163)",
+          "oklch(98.5% 0.01 163)",
+          "oklch(99.5% 0.004 163)"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(85% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(91% 0 0)",
+          "oklch(94% 0 0)",
+          "oklch(96% 0 0)",
+          "oklch(98% 0 0)",
+          "oklch(99% 0 0)",
+          "oklch(99.5% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "soft-charcoal": {
+        "role": "neutral",
+        "displayName": "Soft Charcoal",
+        "canonical": "oklch(14.5% 0 0)",
+        "tonalRamp": [
+          "oklch(10% 0 0)",
+          "oklch(14.5% 0 0)",
+          "oklch(20% 0 0)",
+          "oklch(30% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(60% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(90% 0 0)"
+        ]
+      },
+      "warm-linen": {
+        "role": "neutral",
+        "displayName": "Warm Linen",
+        "canonical": "oklch(97% 0 0)",
+        "tonalRamp": [
+          "oklch(85% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(91% 0 0)",
+          "oklch(94% 0 0)",
+          "oklch(96% 0 0)",
+          "oklch(97% 0 0)",
+          "oklch(98% 0 0)",
+          "oklch(99% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "stone": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "oklch(55.6% 0 0)",
+        "tonalRamp": [
+          "oklch(30% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(55.6% 0 0)",
+          "oklch(60% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(90% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "pearl": {
+        "role": "neutral",
+        "displayName": "Pearl",
+        "canonical": "oklch(92.2% 0 0)",
+        "tonalRamp": [
+          "oklch(80% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(90% 0 0)",
+          "oklch(92.2% 0 0)",
+          "oklch(94% 0 0)",
+          "oklch(96% 0 0)",
+          "oklch(98% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headlines and page titles. Used exactly once per page. Playfair Display roman at 400 weight."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section headings, card group titles, CTA banners. Playfair Display roman at 400 weight."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Primary reading text. DM Sans at 400 weight. Used for descriptions, rich text, and multi-line content."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section eyebrows, category markers, filter controls. DM Sans medium at 500 weight, uppercase, widely tracked. Used sparingly."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Paper-layer separation for cards and containers on tinted backgrounds."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-colors",
+        "value": "transition-colors",
+        "purpose": "Default easing for color state changes (hover, active, selected)."
+      },
+      {
+        "name": "ease-transform",
+        "value": "transition-transform",
+        "purpose": "Default easing for scale transforms (card press, image hover zoom)."
+      },
+      {
+        "name": "duration-default",
+        "value": "300ms",
+        "purpose": "Standard transition duration for image hovers and opacity changes."
+      },
+      {
+        "name": "press-scale",
+        "value": "active:scale-95",
+        "purpose": "Press feedback on interactive cards. Subtle shrink signals the element is being pressed."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main call-to-action button. Fully rounded, solid Petal Pink, white text.",
+      "html": "<button class=\"ds-btn-primary\">Browse all pieces</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; background: #fb7185; color: #ffffff; padding: 10px 24px; border: none; border-radius: 9999px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.25; cursor: pointer; transition: background-color 0.15s; } .ds-btn-primary:hover { background: #f43f5e; } .ds-btn-primary:focus-visible { outline: 2px solid #ffe4e1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action. Transparent background, Dusty Rose text, soft hover tint.",
+      "html": "<button class=\"ds-btn-ghost\">Clear</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #fda4af; padding: 6px 12px; border: none; border-radius: 9999px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.75rem; font-weight: 400; cursor: pointer; transition: background-color 0.15s, color 0.15s; } .ds-btn-ghost:hover { background: #fff1f0; color: #fb7185; } .ds-btn-ghost:focus-visible { outline: 2px solid #ffe4e1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip (Default)",
+      "kind": "chip",
+      "refersTo": "chip-default",
+      "description": "Category filter chip at rest. White background, Rose Glow border, Petal Pink text.",
+      "html": "<span class=\"ds-chip\">Amigurumi 🧸</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; background: #ffffff; color: #fb7185; padding: 6px 16px; border: 1px solid #ffe4e1; border-radius: 9999px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.75rem; font-weight: 400; cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s; } .ds-chip:hover { background: #fff1f0; }"
+    },
+    {
+      "name": "Filter Chip (Selected)",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Category filter chip when active. Solid Petal Pink background, white text.",
+      "html": "<span class=\"ds-chip ds-chip--selected\">Amigurumi 🧸</span>",
+      "css": ".ds-chip.ds-chip--selected { background: #fb7185; color: #ffffff; border-color: #fda4af; } .ds-chip.ds-chip--selected:hover { background: #f43f5e; }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Product thumbnail card with image, title, and price. White rounded container with subtle shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-image\"><span class=\"ds-card-emoji\">🧶</span></div><div class=\"ds-card-body\"><p class=\"ds-card-title\">Product Title</p><span class=\"ds-card-price\">₱350</span></div></div>",
+      "css": ".ds-card { background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); cursor: pointer; transition: transform 0.15s; } .ds-card:active { transform: scale(0.95); } .ds-card-image { aspect-ratio: 1; width: 100%; background: #fff1f0; display: flex; align-items: center; justify-content: center; font-size: 2.25rem; } .ds-card-body { padding: 12px; } .ds-card-title { font-family: 'Playfair Display', Georgia, serif; font-size: 0.875rem; color: #881337; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-card-price { display: block; margin-top: 4px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; color: #fb7185; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Rounded search field with leading icon. White background, Rose Glow border, pink focus ring.",
+      "html": "<div class=\"ds-input-wrap\"><svg class=\"ds-input-icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-input\" type=\"text\" placeholder=\"Search pieces...\"/></div>",
+      "css": ".ds-input-wrap { position: relative; } .ds-input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #fda4af; pointer-events: none; } .ds-input { width: 100%; padding: 8px 16px 8px 32px; background: #ffffff; color: #881337; border: 1px solid #ffe4e1; border-radius: 9999px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.75rem; outline: none; } .ds-input::placeholder { color: #fda4af; } .ds-input:focus-visible { box-shadow: 0 0 0 2px #ffe4e1; border-color: #fda4af; }"
+    },
+    {
+      "name": "Navbar",
+      "kind": "nav",
+      "refersTo": "navbar",
+      "description": "Sticky top navigation bar. Translucent rose background with backdrop blur, bottom border.",
+      "html": "<header class=\"ds-navbar\"><a class=\"ds-navbar-brand\" href=\"/\">Barely Fairy</a><a class=\"ds-navbar-link\" href=\"/products\">Products</a></header>",
+      "css": ".ds-navbar { position: sticky; top: 0; z-index: 50; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: oklch(96.9% 0.015 12.5 / 0.7); backdrop-filter: blur(12px); border-bottom: 1px solid #ffe4e1; } .ds-navbar-brand { font-family: 'Playfair Display', Georgia, serif; font-size: 1.125rem; font-style: italic; letter-spacing: -0.025em; color: #881337; text-decoration: none; } .ds-navbar-link { font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; color: #fb7185; text-decoration: none; transition: color 0.15s; } .ds-navbar-link:hover { color: #be123c; }"
+    },
+    {
+      "name": "Section Label",
+      "kind": "custom",
+      "refersTo": "label",
+      "description": "Small uppercase label for section context — filter labels, result counts, category markers.",
+      "html": "<p class=\"ds-label\">✦ Featured Pieces</p>",
+      "css": ".ds-label { font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #fda4af; margin-bottom: 12px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Garden Atelier",
+    "overview": "A small studio overflowing with blooms — crochet flowers in vases, natural light through gauze curtains, pieces drying on a wooden table. The interface should feel like stepping into Mary's workspace: personal, abundant, and gently ordered. Every surface carries a hint of the maker's hand.\n\nThe system is soft and inviting: generous rounding, a single rose accent that runs through the whole palette, and typography that pairs a literary serif with a warm sans-serif. Depth is conveyed through subtle paper-layer shadows and backdrop blur — never heavy, never flat.\n\nThis system explicitly rejects corporate coldness and SaaS minimalism. No gray-on-white templates, no dashboard energy, no stock card grids that could belong to any project management tool. The Garden Atelier is specific: it belongs to Barely Fairy and nowhere else.",
+    "keyCharacteristics": [
+      "A single rose accent carries the brand identity across every surface",
+      "Generous border radii soften every container (16px cards, fully round pills and buttons)",
+      "Depth through paper-layer shadows and backdrop blur, never heavy drop shadows",
+      "Emoji are part of the vocabulary, not decoration",
+      "Typography runs in a close pairing: Playfair Display for headings, DM Sans for body"
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Petal Pink is the sole interactive accent. No second accent color competes for attention. Lilac and seafoam are gradient companions only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rose-Tinted Rule",
+        "body": "Every surface on the page carries at least a whisper of rose. A purely neutral surface reads as off-brand immediately.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Weights-Only Rule",
+        "body": "Only two font weights are used: 400 for body/headings, 500 for labels/buttons/interactive text. Bold (700) is never used.",
+        "section": "typography"
+      },
+      {
+        "name": "The Scale Gap Rule",
+        "body": "Adjacent text sizes differ by at least 1.25×. No 1rem next to 1.125rem; the jump must read as intentional.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Interactive cards lift only on interaction. No persistent hover shadows; depth is a response, not a default state.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Heavy-Shadow Rule",
+        "body": "Shadows heavier than shadow-sm are prohibited. Use borders or tinted backgrounds for separation instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Petal Pink as the sole interactive accent",
+      "Do tint every page background with rose",
+      "Do use rounded-full for buttons and pills, rounded-2xl for cards",
+      "Do use the Playfair Display + DM Sans pairing",
+      "Do use emoji as punctuation and emotional tone carriers",
+      "Do cap body line length at 65–75ch",
+      "Do respect prefers-reduced-motion",
+      "Do keep shadows at shadow-sm or lighter"
+    ],
+    "donts": [
+      "Don't introduce a second accent color",
+      "Don't use gray-on-white templates or neutral-only surfaces (anti-reference: corporate SaaS)",
+      "Don't use bold font weight (700)",
+      "Don't use shadows heavier than shadow-sm",
+      "Don't use side-stripe borders",
+      "Don't use gradient text",
+      "Don't use glassmorphism as a decorative default",
+      "Don't use all-caps body copy",
+      "Don't add tiny uppercase tracked eyebrows above every section",
+      "Don't default to identical card grids"
+    ]
+  }
+}
