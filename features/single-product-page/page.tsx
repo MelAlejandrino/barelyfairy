@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { useProduct } from "@/hooks/use-product";
+import {
+  Drift,
+  Parallax,
+  ScrubIn,
+  ScrubLine,
+} from "@/components/shared/scroll";
+import { getDisplayPrice } from "@/lib/utils";
+import { FB_LINK } from "@/lib/constant";
 import ProductImages from "./components/product-images";
 import ProductInfo from "./components/product-info";
 
@@ -10,17 +18,23 @@ interface SingleProductPageProps {
   slug: string;
 }
 
+const backLink =
+  "group/back inline-flex w-fit items-center gap-2 font-mono text-[11px] tracking-[0.05em] uppercase text-on-surface-variant transition-colors hover:text-on-surface";
+
 export default function SingleProductPage({ slug }: SingleProductPageProps) {
   const { product, loading, error } = useProduct(slug);
 
   if (loading) {
     return (
-      <main className="mx-auto flex w-full max-w-lg flex-col gap-6 px-5 py-6">
-        <div className="aspect-square w-full animate-pulse rounded-2xl bg-rose-100" />
-        <div className="flex flex-col gap-3">
-          <div className="h-3 w-24 animate-pulse rounded-full bg-rose-100" />
-          <div className="h-7 w-48 animate-pulse rounded-full bg-rose-100" />
-          <div className="h-5 w-16 animate-pulse rounded-full bg-rose-100" />
+      <main className="mx-auto w-full max-w-7xl px-6 pt-24 pb-24">
+        <div className="h-4 w-32 animate-pulse bg-surface-container-high" />
+        <div className="mt-10 h-24 w-3/4 animate-pulse bg-surface-container-high" />
+        <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-2">
+          <div className="aspect-[4/5] w-full animate-pulse rounded-sm bg-surface-container-low" />
+          <div className="flex flex-col gap-4">
+            <div className="h-4 w-24 animate-pulse bg-surface-container-high" />
+            <div className="h-4 w-40 animate-pulse bg-surface-container-high" />
+          </div>
         </div>
       </main>
     );
@@ -28,36 +42,125 @@ export default function SingleProductPage({ slug }: SingleProductPageProps) {
 
   if (error || !product) {
     return (
-      <main className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 py-20 text-center">
-        <p className="text-sm text-rose-400">Product not found 🌸</p>
-        <Link
-          href="/products"
-          className="text-xs font-medium text-rose-400 underline underline-offset-4 hover:text-rose-600"
-        >
-          Back to products
+      <main className="mx-auto flex min-h-[70svh] w-full max-w-7xl flex-col items-start justify-center gap-6 px-6">
+        <h1 className="font-serif text-[clamp(2.5rem,9vw,7rem)] leading-[0.9] tracking-[-0.03em] text-on-surface">
+          Piece not found
+        </h1>
+        <p className="max-w-md text-on-surface-variant">
+          This one may have been taken down, or the link is wrong.
+        </p>
+        <Link href="/products" className={backLink}>
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+          Back to the catalogue
         </Link>
       </main>
     );
   }
 
+  const price = getDisplayPrice(product);
+
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-6 px-5 py-6">
-      {/* Back */}
-      <Link
-        href="/products"
-        className="flex w-fit items-center gap-1.5 text-xs text-rose-400 transition-colors hover:text-rose-600"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to products
-      </Link>
+    <main>
+      {/* Scene 1 — masthead. The title is the hero, not the photograph. */}
+      <section className="relative overflow-hidden px-6 pt-16 pb-12 md:pt-24">
+        <Drift
+          distance={-160}
+          className="pointer-events-none absolute inset-x-0 top-[30%] z-0 select-none"
+        >
+          <span
+            aria-hidden
+            className="block font-serif text-[20vw] leading-none whitespace-nowrap text-on-surface/[0.05]"
+          >
+            {product.title} · {product.title} ·
+          </span>
+        </Drift>
 
-      <ProductImages
-        featuredImage={product.featured_image}
-        gallery={product.gallery}
-        title={product.title}
-      />
+        <div className="relative z-10 mx-auto w-full max-w-7xl">
+          <Link href="/products" className={backLink}>
+            <ArrowLeft
+              className="h-3.5 w-3.5 transition-transform duration-500 group-hover/back:-translate-x-1"
+              strokeWidth={1.5}
+            />
+            Back to the catalogue
+          </Link>
 
-      <ProductInfo product={product} />
+          <h1 className="mt-10 font-serif text-[clamp(2.75rem,10vw,8rem)] leading-[0.88] tracking-[-0.03em] text-on-surface">
+            <ScrubLine>{product.title}</ScrubLine>
+          </h1>
+
+          <ScrubIn index={1}>
+            {/* Spec strip — §8.5, machine data in mono */}
+            <dl className="mt-8 flex flex-wrap items-baseline gap-x-10 gap-y-3 border-t border-outline-variant pt-5 font-mono text-[11px] tracking-[0.05em] uppercase">
+              {product.category && (
+                <div className="flex items-baseline gap-2">
+                  <dt className="text-on-surface-variant/70">Family</dt>
+                  <dd className="text-on-surface">{product.category.title}</dd>
+                </div>
+              )}
+              <div className="flex items-baseline gap-2">
+                <dt className="text-on-surface-variant/70">Price</dt>
+                <dd className="text-on-surface">{price || "On request"}</dd>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <dt className="text-on-surface-variant/70">Lead time</dt>
+                <dd className="text-on-surface">Made to order</dd>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <dt className="text-on-surface-variant/70">Method</dt>
+                <dd className="text-on-surface">Hand crochet</dd>
+              </div>
+            </dl>
+          </ScrubIn>
+        </div>
+      </section>
+
+      {/* Scene 2 — the piece. Images scroll, the spec column sticks alongside. */}
+      <section className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-6 pb-32 md:grid-cols-12 md:gap-16">
+        <div className="md:col-span-7">
+          <ProductImages
+            featuredImage={product.featured_image}
+            gallery={product.gallery}
+            title={product.title}
+          />
+        </div>
+        <div className="md:col-span-5">
+          <div className="md:sticky md:top-[calc(var(--nav-h)_+_3rem)]">
+            <ProductInfo product={product} />
+          </div>
+        </div>
+      </section>
+
+      {/* Scene 3 — closing */}
+      <section className="relative overflow-hidden bg-primary px-6 py-24 text-on-primary">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
+          <Parallax distance={30}>
+            <p className="font-mono text-[11px] tracking-[0.05em] text-on-primary/60 uppercase">
+              Want this one?
+            </p>
+          </Parallax>
+          <a
+            href={FB_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/hi inline-flex w-fit items-baseline gap-4 font-serif text-[clamp(2rem,7vw,5rem)] leading-[0.95] tracking-[-0.03em]"
+          >
+            <span className="relative">
+              Message me about it
+              <span className="absolute -bottom-2 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/hi:scale-x-100" />
+            </span>
+            <ArrowUpRight
+              className="h-7 w-7 shrink-0 transition-transform duration-500 group-hover/hi:translate-x-1 group-hover/hi:-translate-y-1 md:h-10 md:w-10"
+              strokeWidth={1}
+            />
+          </a>
+          <Link
+            href="/products"
+            className="font-mono text-[11px] tracking-[0.05em] text-on-primary/60 uppercase transition-colors hover:text-on-primary"
+          >
+            ← Or keep browsing the catalogue
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

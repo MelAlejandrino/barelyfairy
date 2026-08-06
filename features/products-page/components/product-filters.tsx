@@ -1,13 +1,12 @@
 "use client";
 
 import { useCategories } from "@/hooks/use-categories";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ProductFiltersProps {
   selectedCategory: string | null;
-  onCategoryChange: (id: string | null) => void;
+  onCategoryChange: (slug: string | null) => void;
   minPrice: number;
   maxPrice: number;
   onMinPriceChange: (value: number) => void;
@@ -16,6 +15,15 @@ interface ProductFiltersProps {
 }
 
 const MAX_PRICE_LIMIT = 1000;
+
+function chip(active: boolean) {
+  return cn(
+    "cursor-pointer rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.05em] transition-colors",
+    active
+      ? "border-primary bg-primary text-on-primary"
+      : "border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface",
+  );
+}
 
 export default function ProductFilters({
   selectedCategory,
@@ -32,88 +40,75 @@ export default function ProductFilters({
     selectedCategory !== null || minPrice > 0 || maxPrice < MAX_PRICE_LIMIT;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Category pills */}
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
       <div className="flex flex-wrap gap-2">
-        <Badge
-          variant="outline"
+        <button
+          type="button"
+          aria-pressed={selectedCategory === null}
           onClick={() => onCategoryChange(null)}
-          className={`cursor-pointer rounded-full px-4 py-1.5 text-xs transition-colors ${
-            selectedCategory === null
-              ? "border-rose-300 bg-rose-400 text-white"
-              : "border-rose-200 bg-white text-rose-400 hover:bg-rose-50"
-          }`}
+          className={chip(selectedCategory === null)}
         >
-          All
-        </Badge>
+          Everything
+        </button>
         {!loading &&
-          categories.map((cat) => (
-            <Badge
-              key={cat._id}
-              variant="outline"
-              onClick={() =>
-                onCategoryChange(selectedCategory === cat._id ? null : cat._id)
-              }
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs transition-colors ${
-                selectedCategory === cat._id
-                  ? "border-rose-300 bg-rose-400 text-white"
-                  : "border-rose-200 bg-white text-rose-400 hover:bg-rose-50"
-              }`}
-            >
-              {cat.title}
-            </Badge>
-          ))}
+          categories.map((cat) => {
+            const slug = cat.slug.current;
+            return (
+              <button
+                key={cat._id}
+                type="button"
+                aria-pressed={selectedCategory === slug}
+                onClick={() =>
+                  onCategoryChange(selectedCategory === slug ? null : slug)
+                }
+                className={chip(selectedCategory === slug)}
+              >
+                {cat.title}
+              </button>
+            );
+          })}
       </div>
 
-      {/* Price range + clear */}
       <div className="flex items-center gap-2">
-        <span className="shrink-0 text-[11px] font-medium uppercase tracking-widest text-rose-300">
-          Price
+        <span className="font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
+          ₱
         </span>
-        <div className="relative max-w-[100px]">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-rose-300">
-            ₱
-          </span>
-          <Input
-            type="number"
-            min={0}
-            placeholder="Min"
-            value={minPrice === 0 ? "" : minPrice}
-            onChange={(e) => {
-              const val = parseInt(e.target.value);
-              onMinPriceChange(isNaN(val) ? 0 : val);
-            }}
-            className="rounded-full border-rose-100 bg-white pl-6 text-xs text-rose-900 placeholder:text-rose-300 focus-visible:ring-rose-200"
-          />
-        </div>
-        <span className="text-xs text-rose-300">–</span>
-        <div className="relative max-w-[100px]">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-rose-300">
-            ₱
-          </span>
-          <Input
-            type="number"
-            min={0}
-            placeholder="Max"
-            value={maxPrice >= MAX_PRICE_LIMIT ? "" : maxPrice}
-            onChange={(e) => {
-              const val = parseInt(e.target.value);
-              onMaxPriceChange(isNaN(val) ? MAX_PRICE_LIMIT : val);
-            }}
-            className="rounded-full border-rose-100 bg-white pl-6 text-xs text-rose-900 placeholder:text-rose-300 focus-visible:ring-rose-200"
-          />
-        </div>
-
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            onClick={onClearFilters}
-            className="ml-auto h-auto rounded-full px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-50 hover:text-rose-400"
-          >
-            Clear
-          </Button>
-        )}
+        <Input
+          type="number"
+          min={0}
+          placeholder="Min"
+          aria-label="Minimum price in pesos"
+          value={minPrice === 0 ? "" : minPrice}
+          onChange={(e) => {
+            const val = parseInt(e.target.value);
+            onMinPriceChange(isNaN(val) ? 0 : val);
+          }}
+          className="h-8 max-w-[88px] font-mono text-sm"
+        />
+        <span className="font-mono text-xs text-on-surface-variant">—</span>
+        <Input
+          type="number"
+          min={0}
+          placeholder="Max"
+          aria-label="Maximum price in pesos"
+          value={maxPrice >= MAX_PRICE_LIMIT ? "" : maxPrice}
+          onChange={(e) => {
+            const val = parseInt(e.target.value);
+            onMaxPriceChange(isNaN(val) ? MAX_PRICE_LIMIT : val);
+          }}
+          className="h-8 max-w-[88px] font-mono text-sm"
+        />
       </div>
+
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase underline underline-offset-4 transition-colors hover:text-on-surface"
+        >
+          Reset
+        </button>
+      )}
     </div>
   );
 }

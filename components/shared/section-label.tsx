@@ -5,6 +5,7 @@ interface SectionLabelProps {
   className?: string;
 }
 
+/** label-technical: Geist Mono 12/16, +0.02em. Used for metadata and counts. */
 export default function SectionLabel({
   children,
   className,
@@ -12,7 +13,7 @@ export default function SectionLabel({
   return (
     <p
       className={cn(
-        "mb-3 text-[11px] font-medium uppercase tracking-widest text-rose-300",
+        "font-mono text-xs font-medium tracking-[0.02em] text-on-surface-variant uppercase",
         className,
       )}
     >

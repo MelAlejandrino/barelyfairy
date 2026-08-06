@@ -5,7 +5,7 @@ import type {Product} from "@/types/products";
 const PAGE_SIZE = 5;
 
 interface UseProductsFilters {
-    categoryId?: string | null;
+    categorySlug?: string | null;
     minPrice?: number;
     maxPrice?: number;
     search?: string;
@@ -21,6 +21,13 @@ interface UseProductsReturn {
 }
 
 export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
+    // Destructured to primitives so the effect depends on values, not on the
+    // identity of a filters object that is rebuilt on every parent render.
+    const categorySlug = filters?.categorySlug ?? null;
+    const minPrice = filters?.minPrice ?? 0;
+    const maxPrice = filters?.maxPrice ?? 1000;
+    const search = filters?.search ?? "";
+
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
@@ -38,23 +45,23 @@ export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
             try {
                 const start = (currentPage - 1) * PAGE_SIZE;
 
-                const categoryFilter = filters?.categoryId
-                    ? `&& category._ref == "${filters.categoryId}"`
+                const categoryFilter = categorySlug
+                    ? `&& category->slug.current == "${categorySlug}"`
                     : "";
 
-                const hasMin = filters?.minPrice && filters.minPrice > 0;
-                const hasMax = filters?.maxPrice && filters.maxPrice < 1000;
+                const hasMin = minPrice > 0;
+                const hasMax = maxPrice < 1000;
 
                 const priceFilter =
                     hasMin || hasMax
                         ? `&& (
-              (!hasVariants && ${hasMin ? `price >= ${filters!.minPrice}` : "true"} && ${hasMax ? `price <= ${filters!.maxPrice}` : "true"}) ||
-              (hasVariants && count(variants[${hasMin ? `price >= ${filters!.minPrice}` : "true"} && ${hasMax ? `price <= ${filters!.maxPrice}` : "true"}]) > 0)
+              (!hasVariants && ${hasMin ? `price >= ${minPrice}` : "true"} && ${hasMax ? `price <= ${maxPrice}` : "true"}) ||
+              (hasVariants && count(variants[${hasMin ? `price >= ${minPrice}` : "true"} && ${hasMax ? `price <= ${maxPrice}` : "true"}]) > 0)
             )`
                         : "";
 
-                const searchFilter = filters?.search
-                    ? `&& (title match "*${filters.search}*" || "${filters.search}" in tags)`
+                const searchFilter = search
+                    ? `&& (title match "*${search}*" || "${search}" in tags)`
                     : "";
 
                 const baseQuery = `*[_type == "product" ${categoryFilter} ${priceFilter} ${searchFilter}]`;
@@ -63,7 +70,7 @@ export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
                     client.fetch<Product[]>(`
             ${baseQuery} | order(publishedAt desc) [${start}...${start + PAGE_SIZE + 1}] {
               _id, _type, title, slug, publishedAt,
-              category->{_id, title},
+              category->{_id, title, slug},
               hasVariants, variants, price,
               featured_image, tags, seo
             }
@@ -81,22 +88,11 @@ export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
         }
 
         fetchProducts();
-    }, [
-        currentPage,
-        filters?.categoryId,
-        filters?.minPrice,
-        filters?.maxPrice,
-        filters?.search,
-    ]);
+    }, [currentPage, categorySlug, minPrice, maxPrice, search]);
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [
-        filters?.categoryId,
-        filters?.minPrice,
-        filters?.maxPrice,
-        filters?.search,
-    ]);
+    }, [categorySlug, minPrice, maxPrice, search]);
 
     function goToPage(page: number) {
         if (page < 1 || page > totalPages) return;

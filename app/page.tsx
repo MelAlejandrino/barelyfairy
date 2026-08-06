@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Category piece counts are baked in at build; refresh them hourly.
+export const revalidate = 3600;
+
 export default function Page() {
   return <HomePage />;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ProductsPage from "@/features/products-page/page";
 
 export const metadata: Metadata = {
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ProductsPage />;
+  // ProductsPage reads the ?category= filter from the URL.
+  return (
+    <Suspense>
+      <ProductsPage />
+    </Suspense>
+  );
 }

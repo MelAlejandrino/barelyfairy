@@ -1,30 +1,79 @@
-"use client";
+import type { Image as SanityImage } from "@sanity/types";
+import { client, urlFor } from "@/sanity/client";
+import { getDisplayPrice } from "@/lib/utils";
+import type { Product } from "@/types/products";
 import Hero from "./components/hero";
-import PillTags from "./components/pill-tags";
+import StudioNote from "./components/studio-note";
+import FullBleed from "./components/full-bleed";
+import SelectedWork, { type WorkItem } from "./components/selected-work";
+import Categories, { type CategorySummary } from "./components/categories";
+import Process from "./components/process";
 import CtaBanner from "./components/cta-banner";
-import Link from "next/link";
 
-export default function HomePage() {
+type WorkSource = Pick<
+  Product,
+  "_id" | "title" | "hasVariants" | "variants" | "price"
+> & {
+  slug: string;
+  category?: string;
+  featured_image: SanityImage;
+};
+
+type CategorySource = Omit<CategorySummary, "imageUrl"> & {
+  image?: SanityImage;
+};
+
+interface HomeData {
+  categories: CategorySource[];
+  work: WorkSource[];
+}
+
+export default async function HomePage() {
+  const { categories, work } = await client.fetch<HomeData>(`{
+    "categories": *[_type == "category"] | order(title asc) {
+      _id, title, "slug": slug.current,
+      "count": count(*[_type == "product" && references(^._id)]),
+      "image": *[_type == "product" && references(^._id) && defined(featured_image)]
+        | order(publishedAt desc)[0].featured_image
+    },
+    "work": *[_type == "product" && defined(featured_image)]
+      | order(publishedAt desc)[0...4] {
+        _id, title, "slug": slug.current, price, hasVariants, variants,
+        featured_image, "category": category->title
+      }
+  }`);
+
+  const items: WorkItem[] = work.map((p) => ({
+    _id: p._id,
+    title: p.title,
+    slug: p.slug,
+    price: getDisplayPrice(p as unknown as Product),
+    category: p.category,
+    imageUrl: urlFor(p.featured_image).url(),
+  }));
+
+  const cats: CategorySummary[] = categories
+    .filter((c) => c.count > 0)
+    .map(({ image, ...c }) => ({
+      ...c,
+      imageUrl: image ? urlFor(image).url() : undefined,
+    }));
+
+  const hero = items[0]
+    ? { url: items[0].imageUrl, title: items[0].title }
+    : null;
+  // Second piece carries the full-bleed band so it isn't the hero image twice.
+  const band = items[1]?.imageUrl ?? items[0]?.imageUrl;
+
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-6 px-5 py-6">
-      <Hero />
-      <PillTags />
-
-      <div className="flex flex-col items-center gap-2 rounded-2xl bg-rose-50 px-6 py-8 text-center">
-        <p className="font-serif text-lg text-rose-900">
-          Handmade pieces, made to order 🌸
-        </p>
-        <p className="text-xs text-rose-400">
-          Amigurumi, crochet flowers, and accessories
-        </p>
-        <Link
-          href="/products"
-          className="mt-2 inline-flex items-center rounded-full bg-rose-400 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-rose-500"
-        >
-          Browse all pieces
-        </Link>
-      </div>
-
+    <main>
+      {/* Scenes: intro → studio → image band → work → families → process → contact */}
+      <Hero image={hero} />
+      <StudioNote />
+      {band && <FullBleed imageUrl={band} word="stitch" />}
+      <SelectedWork items={items} />
+      <Categories categories={cats} />
+      <Process />
       <CtaBanner />
     </main>
   );

@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-
 interface ProductTagsProps {
   tags?: string[];
 }
@@ -8,15 +6,14 @@ export default function ProductTags({ tags }: ProductTagsProps) {
   if (!tags?.length) return null;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 pt-2">
       {tags.map((tag) => (
-        <Badge
+        <span
           key={tag}
-          variant="outline"
-          className="rounded-full border-rose-200 bg-white px-3 py-1 text-xs font-normal text-rose-400"
+          className="rounded-sm bg-surface-container px-2 py-1 font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase"
         >
           {tag}
-        </Badge>
+        </span>
       ))}
     </div>
   );

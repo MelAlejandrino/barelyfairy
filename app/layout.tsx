@@ -1,18 +1,31 @@
 import type { Metadata } from "next";
-import { Playfair_Display, DM_Sans } from "next/font/google";
+import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/shared/navbar";
 import Footer from "@/components/shared/footer";
+import BackToTop from "@/components/shared/back-to-top";
+import SmoothScroll from "@/components/shared/smooth-scroll";
 
-const playfair = Playfair_Display({
+// Display face. 400 only by design — never apply font-weight to font-serif,
+// the browser will synthesise a fake bold and wreck the contrast.
+// Swap candidates that need no other change: Bodoni_Moda, Playfair_Display.
+const display = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-serif",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -62,11 +75,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${dmSans.variable}`}>
-      <body className="flex min-h-svh flex-col bg-rose-50/30 font-sans antialiased">
+    <html
+      lang="en"
+      className={`${display.variable} ${geist.variable} ${geistMono.variable}`}
+    >
+      <body className="flex min-h-svh flex-col">
+        <SmoothScroll />
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
+        <BackToTop />
       </body>
     </html>
   );

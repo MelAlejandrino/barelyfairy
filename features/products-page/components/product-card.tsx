@@ -1,68 +1,54 @@
-import Image from "next/image";
 import Link from "next/link";
-import {Badge} from "@/components/ui/badge";
-import {urlFor} from "@/sanity/client";
-import type {Product} from "@/types/products";
+import { ParallaxImage } from "@/components/shared/scroll";
+import { urlFor } from "@/sanity/client";
+import { getDisplayPrice } from "@/lib/utils";
+import type { Product } from "@/types/products";
 
 interface ProductCardProps {
-    product: Product;
+  product: Product;
+  /** Position in the current page, shown as a catalogue number. */
+  index?: number;
 }
 
-function getDisplayPrice(product: Product): string {
-    if (product.hasVariants && product.variants?.length) {
-        const prices = product.variants.map((v) => v.price);
-        const min = Math.min(...prices);
-        const max = Math.max(...prices);
-        return min === max ? `₱${min}` : `₱${min} – ₱${max}`;
-    }
-    return product.price != null ? `₱${product.price}` : "";
-}
+export default function ProductCard({ product, index }: ProductCardProps) {
+  const displayPrice = getDisplayPrice(product);
+  const imageUrl = product.featured_image
+    ? urlFor(product.featured_image).url()
+    : null;
 
-export default function ProductCard({product}: ProductCardProps) {
-    const displayPrice = getDisplayPrice(product);
-    const imageUrl = product.featured_image
-        ? urlFor(product.featured_image).url()
-        : null;
+  return (
+    <Link
+      href={`/products/${product.slug.current}`}
+      className="group flex w-full flex-col"
+    >
+      {imageUrl ? (
+        <ParallaxImage
+          src={imageUrl}
+          alt={product.title}
+          shift={5}
+          sizes="(max-width: 768px) 50vw, 33vw"
+          className="aspect-[4/5] w-full rounded-sm"
+        />
+      ) : (
+        <div className="aspect-[4/5] w-full rounded-sm bg-surface-container-low" />
+      )}
 
-    return (
-        <Link href={`/products/${product.slug.current}`}>
-            <div
-                className="group overflow-hidden rounded-2xl border-none bg-white shadow-sm transition-transform active:scale-95">
-                <div className="relative aspect-square w-full overflow-hidden bg-rose-50">
-                    {imageUrl ? (
-                        <Image
-                            src={imageUrl}
-                            alt={product.title}
-                            fill
-                            className="object-cover transition-transform duration-300 group-hover:scale-105"
-                            sizes="(max-width: 768px) 50vw, 33vw"
-                        />
-                    ) : (
-                        <div className="flex h-full w-full items-center justify-center text-4xl">
-                            🧶
-                        </div>
-                    )}
-                </div>
-
-                <div className="px-3 py-3">
-                    <p className="truncate font-serif text-sm text-rose-900">
-                        {product.title}
-                    </p>
-                    <div className="mt-1 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-rose-500">
-              {displayPrice}
-            </span>
-                        {product.hasVariants && (
-                            <Badge
-                                variant="outline"
-                                className="rounded-full border-purple-200 px-2 py-0 text-[10px] text-purple-400"
-                            >
-                                variants
-                            </Badge>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </Link>
-    );
+      <div className="flex items-baseline gap-3 pt-4">
+        {index != null && (
+          <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-on-surface transition-colors group-hover:text-primary-container">
+            {product.title}
+          </p>
+          <p className="mt-1 font-mono text-xs text-on-surface-variant">
+            {displayPrice}
+            {product.hasVariants && " · variants"}
+          </p>
+        </div>
+      </div>
+    </Link>
+  );
 }
