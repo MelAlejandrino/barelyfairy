@@ -45,8 +45,11 @@ export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
             try {
                 const start = (currentPage - 1) * PAGE_SIZE;
 
+                // Filter *shape* is interpolated; every filter *value* goes
+                // through a GROQ param. A raw `"${search}"` here lets a quote
+                // in the search box rewrite the query.
                 const categoryFilter = categorySlug
-                    ? `&& category->slug.current == "${categorySlug}"`
+                    ? `&& category->slug.current == $categorySlug`
                     : "";
 
                 const hasMin = minPrice > 0;
@@ -55,27 +58,38 @@ export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
                 const priceFilter =
                     hasMin || hasMax
                         ? `&& (
-              (!hasVariants && ${hasMin ? `price >= ${minPrice}` : "true"} && ${hasMax ? `price <= ${maxPrice}` : "true"}) ||
-              (hasVariants && count(variants[${hasMin ? `price >= ${minPrice}` : "true"} && ${hasMax ? `price <= ${maxPrice}` : "true"}]) > 0)
+              (!hasVariants && ${hasMin ? `price >= $minPrice` : "true"} && ${hasMax ? `price <= $maxPrice` : "true"}) ||
+              (hasVariants && count(variants[${hasMin ? `price >= $minPrice` : "true"} && ${hasMax ? `price <= $maxPrice` : "true"}]) > 0)
             )`
                         : "";
 
                 const searchFilter = search
-                    ? `&& (title match "*${search}*" || "${search}" in tags)`
+                    ? `&& (title match $searchGlob || $search in tags)`
                     : "";
 
                 const baseQuery = `*[_type == "product" ${categoryFilter} ${priceFilter} ${searchFilter}]`;
 
+                const params = {
+                    categorySlug,
+                    minPrice,
+                    maxPrice,
+                    search,
+                    searchGlob: `*${search}*`,
+                };
+
                 const [result, count] = await Promise.all([
-                    client.fetch<Product[]>(`
+                    client.fetch<Product[]>(
+                        `
             ${baseQuery} | order(publishedAt desc) [${start}...${start + PAGE_SIZE + 1}] {
               _id, _type, title, slug, publishedAt,
               category->{_id, title, slug},
               hasVariants, variants, price,
               featured_image, tags, seo
             }
-          `),
-                    client.fetch<number>(`count(${baseQuery})`),
+          `,
+                        params,
+                    ),
+                    client.fetch<number>(`count(${baseQuery})`, params),
                 ]);
 
                 setProducts(result.slice(0, PAGE_SIZE));

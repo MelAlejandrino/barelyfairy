@@ -178,6 +178,9 @@ export function SceneLayer({
   const ms = useSpring(useTransform(p, [0, 1], scale ?? [1, 1]), SPRING);
   const mr = useSpring(useTransform(p, [0, 1], rotate ?? [0, 0]), SPRING);
   const mo = useTransform(p, [0, 1], opacity ?? [1, 1]);
+  // `opacity: 0` still leaves links tabbable. A scene that has not assembled
+  // yet would otherwise put invisible targets in the tab order — WCAG 2.4.11.
+  const mv = useTransform(mo, (v) => (v < 0.02 ? "hidden" : "visible"));
 
   const Component = motion[as];
 
@@ -195,6 +198,7 @@ export function SceneLayer({
         scale: scale ? ms : undefined,
         rotate: rotate ? mr : undefined,
         opacity: opacity ? mo : undefined,
+        visibility: opacity ? mv : undefined,
       }}
     >
       {children}
@@ -329,6 +333,8 @@ export function ScrubIn({
   );
   const my = useSpring(useTransform(p, [0, 1], [y * f, 0]), SPRING);
   const mo = useTransform(p, [0, 1], [0, 1]);
+  // Same reason as SceneLayer: keep un-revealed cards out of the tab order.
+  const mv = useTransform(mo, (v) => (v < 0.02 ? "hidden" : "visible"));
 
   const Component = motion[as];
   const Static = as;
@@ -341,7 +347,7 @@ export function ScrubIn({
     <Component
       ref={ref as React.Ref<HTMLDivElement & HTMLLIElement>}
       className={className}
-      style={{ y: my, opacity: mo }}
+      style={{ y: my, opacity: mo, visibility: mv }}
     >
       {children}
     </Component>

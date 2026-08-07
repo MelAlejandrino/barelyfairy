@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Scene, SceneLayer } from "@/components/shared/scroll";
+import { SplitLine } from "@/components/shared/gsap";
 import { madeWith } from "@/lib/constant";
 
 const TICKER = ["amigurumi", "flowers", "keychains", "custom orders"];
@@ -65,11 +66,14 @@ export default function Hero({ image }: HeroProps) {
       <div className="relative z-10 flex min-h-0 w-full flex-col justify-center md:pr-[44%]">
         {/* Headline lags the page on the way out */}
         <SceneLayer range={[0, 0.85]} y={[0, 120]} opacity={[1, 0]}>
+          {/* The only per-character reveal on the site. It is the first thing
+              anyone sees and it plays once — everywhere else, motion is
+              scrubbed to the scroll position. */}
           <h1 className="relative font-serif text-[clamp(3.25rem,min(13vw,16svh),12rem)] leading-[0.88] tracking-[-0.03em] text-on-surface md:text-[clamp(3rem,min(10.5vw,15svh),9rem)]">
-            <span className="block">Handmade</span>
-            <span className="block pl-[8vw] md:pl-[10vw]">
+            <SplitLine delay={0.15}>Handmade</SplitLine>
+            <SplitLine delay={0.28} className="pl-[8vw] md:pl-[10vw]">
               by <span className="text-primary-container italic">Mary</span>
-            </span>
+            </SplitLine>
           </h1>
         </SceneLayer>
 

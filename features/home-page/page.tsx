@@ -47,7 +47,7 @@ export default async function HomePage() {
     _id: p._id,
     title: p.title,
     slug: p.slug,
-    price: getDisplayPrice(p as unknown as Product),
+    price: getDisplayPrice(p),
     category: p.category,
     imageUrl: urlFor(p.featured_image).url(),
   }));

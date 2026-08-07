@@ -115,4 +115,20 @@
   ::selection {
     @apply bg-primary text-on-primary;
   }
+  /* GSAP SplitText line masks (<SplitLine>). The mask clips at the padding
+     edge, so this is what stops the display serif's descenders being sheared
+     off — the same 0.14em the Framer ScrubLine wrapper uses. Its own class is
+     derived from the line class, hence the -mask suffix. */
+  .split-line-mask {
+    padding-bottom: 0.14em;
+  }
+  /* Native scroll-snap carousel under md, where HorizontalTrack does not pin.
+     Hides the scrollbar without hiding the fact that it scrolls — the slides
+     are deliberately cut off at the viewport edge. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }

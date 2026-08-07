@@ -1,14 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { useProduct } from "@/hooks/use-product";
+import { useProduct, type RelatedProduct } from "@/hooks/use-product";
 import {
   Drift,
   Parallax,
   ScrubIn,
   ScrubLine,
 } from "@/components/shared/scroll";
+import { urlFor } from "@/sanity/client";
 import { getDisplayPrice } from "@/lib/utils";
 import { FB_LINK } from "@/lib/constant";
 import ProductImages from "./components/product-images";
@@ -22,7 +24,7 @@ const backLink =
   "group/back inline-flex w-fit items-center gap-2 font-mono text-[11px] tracking-[0.05em] uppercase text-on-surface-variant transition-colors hover:text-on-surface";
 
 export default function SingleProductPage({ slug }: SingleProductPageProps) {
-  const { product, loading, error } = useProduct(slug);
+  const { product, related, loading, error } = useProduct(slug);
 
   if (loading) {
     return (
@@ -130,7 +132,30 @@ export default function SingleProductPage({ slug }: SingleProductPageProps) {
         </div>
       </section>
 
-      {/* Scene 3 — closing */}
+      {/* Scene 3 — the rest of the family. Without this the page is a dead end:
+          back, or leave for Facebook. "Discovery over search" needs somewhere
+          to go from here. */}
+      {related.length > 0 && (
+        <section className="border-t border-outline-variant bg-surface-container-low py-20">
+          <div className="mx-auto w-full max-w-7xl px-6">
+            <ScrubIn>
+              <p className="mb-10 font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
+                More {product.category ? `in ${product.category.title}` : "pieces"}
+              </p>
+            </ScrubIn>
+          </div>
+
+          {/* Native scroll-snap rail — no pinning here, this is a footer aside
+              and hijacking scroll for it would be out of proportion. */}
+          <ul className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 md:gap-8">
+            {related.map((item, i) => (
+              <RelatedCard key={item._id} item={item} index={i} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Scene 4 — closing */}
       <section className="relative overflow-hidden bg-primary px-6 py-24 text-on-primary">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
           <Parallax distance={30}>
@@ -162,5 +187,44 @@ export default function SingleProductPage({ slug }: SingleProductPageProps) {
         </div>
       </section>
     </main>
+  );
+}
+
+function RelatedCard({ item, index }: { item: RelatedProduct; index: number }) {
+  const price = getDisplayPrice(item);
+  const imageUrl = item.featured_image
+    ? urlFor(item.featured_image).url()
+    : null;
+
+  return (
+    <li className="w-[62vw] shrink-0 snap-start sm:w-[38vw] md:w-[22vw]">
+      <Link href={`/products/${item.slug}`} className="group/rel block">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-surface-container-high">
+          {imageUrl && (
+            <Image
+              src={imageUrl}
+              alt={item.title}
+              fill
+              className="object-cover saturate-[0.94] contrast-[1.03] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/rel:scale-[1.04]"
+              sizes="(max-width: 640px) 62vw, (max-width: 768px) 38vw, 22vw"
+            />
+          )}
+        </div>
+        <div className="flex items-baseline gap-3 pt-4">
+          <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-on-surface transition-colors group-hover/rel:text-primary-container">
+              {item.title}
+            </p>
+            <p className="mt-1 font-mono text-xs text-on-surface-variant">
+              {price || "On request"}
+              {item.hasVariants && " · variants"}
+            </p>
+          </div>
+        </div>
+      </Link>
+    </li>
   );
 }

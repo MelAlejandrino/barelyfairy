@@ -5,6 +5,7 @@ import Navbar from "@/components/shared/navbar";
 import Footer from "@/components/shared/footer";
 import BackToTop from "@/components/shared/back-to-top";
 import SmoothScroll from "@/components/shared/smooth-scroll";
+import { SITE_URL } from "@/lib/constant";
 
 // Display face. 400 only by design — never apply font-weight to font-serif,
 // the browser will synthesise a fake bold and wreck the contrast.
@@ -30,7 +31,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://barelyfairy.vercel.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Barely Fairy",
     template: "%s | Barely Fairy",
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     description:
       "Handmade crochet pieces by Mary — amigurumi, flowers, and accessories crafted with care and love from the Philippines.",
     type: "website",
-    url: "https://barelyfairy.vercel.com",
+    url: SITE_URL,
     images: [
       {
         url: "/og-image.png",

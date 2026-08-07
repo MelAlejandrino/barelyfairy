@@ -47,8 +47,8 @@ The home page and its sections are server components; only the motion wrappers u
 
 All data fetching uses the Sanity client (`sanity/client.ts`) called from custom hooks in `hooks/`:
 
-- `useProducts(filters?)` — paginated product list with category, price range, and text search filters. Uses GROQ query strings built inline.
-- `useProduct(slug)` — single product by slug.
+- `useProducts(filters?)` — paginated product list with category, price range, and text search filters. The *shape* of a filter is interpolated into the GROQ string; every filter **value** goes through a GROQ param. Never interpolate a user-supplied value — a quote in the search box would rewrite the query.
+- `useProduct(slug)` — single product by slug, plus up to six `related` siblings from the same category in the same round trip. Inside that projection `^` is the product document, so `^.category._ref` is the raw reference, not the `category->` expansion above it.
 - `useCategories()` — all categories ordered by title.
 
 These are client-side hooks using `useState` + `useEffect`.
@@ -76,7 +76,8 @@ The site implements the **WINDRUNNER** design system. `WINDRUNNER.md` is the sin
 - **Personality comes from type and voice**, not ornament: oversized display serif, first-person copy, mono catalogue numbers and metadata. No gradients, emoji chrome, or decorative blobs.
 - **Radius caps at 4px** (`rounded-sm`). Pills (`rounded-full`) are avoided; buttons and inputs are rectangular.
 - All spacing resolves to a multiple of 4px. Sections use `py-24 px-6 border-t border-outline-variant` with a `max-w-5xl mx-auto` inner column.
-- `lib/utils.ts` exports `cn()` (clsx + tailwind-merge) and `getDisplayPrice(product)`.
+- `lib/utils.ts` exports `cn()` (clsx + tailwind-merge) and `getDisplayPrice(product)`. `getDisplayPrice` takes the price fields structurally, so trimmed query shapes can pass without a cast.
+- `lib/constant.ts` holds `SITE_URL` — the canonical origin for `metadataBase`, `robots.ts` and `sitemap.ts`. Do not re-hardcode the host; those three had already drifted onto two different domains once.
 
 ### Motion
 
@@ -87,30 +88,33 @@ The site implements the **WINDRUNNER** design system. `WINDRUNNER.md` is the sin
 - Lenis is **not started at all** under `prefers-reduced-motion` — hijacking the scroller is the specific thing that setting asks you not to do.
 - `lenis/dist/lenis.css` is imported in `globals.css`; it must stay above the `@theme`/`@layer` blocks.
 
-Animation is Framer Motion only — no GSAP/ScrollTrigger. Framer's `useScroll` runs one shared rAF loop for every scroll-linked value, so there is never more than one scroll listener. Every primitive checks `useReducedMotion()` internally and renders static; easing is always `[0.4, 0, 0.2, 1]`.
+**Framer Motion is the default and owns everything scroll-linked** — `components/shared/scroll.tsx`. Its `useScroll` runs one shared rAF loop for every scroll-linked value, so there is never more than one scroll listener. Every primitive checks `useReducedMotion()` internally and renders static; easing is always `[0.4, 0, 0.2, 1]`.
 
-**Entrance** — `components/shared/reveal.tsx`
+Everything here is *scrubbed*: scroll position determines visual state, so scrolling up reverses the composition exactly. Nothing in `scroll.tsx` plays once.
 
-- `<Reveal>` — fade-and-rise for intro blocks. Optional `delay`.
-- `<Stagger>` / `<StaggerItem>` — staggered lists and grids (`as="ol"` / `as="li"` for real lists).
-- `<MaskLine>` — display type sliding out of an overflow mask. Fires on mount; pass `inView` for headings below the fold.
-
-**Scroll-linked** — `components/shared/scroll.tsx`
-
+- `<Scene length>` — pins a stage inside a taller track and publishes 0→1 progress to descendants.
+- `<SceneLayer range y x scale rotate opacity>` — maps a slice of that progress onto transforms. Outside a `Scene` it renders static, so it is always safe to use.
 - `<Parallax distance rotate>` — vertical travel against the scroll. Negative distance outruns the page.
 - `<Drift distance>` — horizontal travel. **Must** sit inside an `overflow-hidden` parent.
-- `<ParallaxImage shift>` — image drifts within its frame and settles 1.08 → 1. The inner layer is inset −12% so `shift` (capped at 9%) can never expose a gap.
-- `<Wipe from>` — clip-path entrance, so not everything arrives as a fade.
-- `<ExitFade>` — fades/lifts a scene as it is scrolled past.
+- `<ScrubIn index y>` — scrubbed fade-and-rise; `index` staggers siblings.
+- `<ScrubLine index>` — display type sliding out of an overflow mask, scrubbed.
+- `<ParallaxImage shift zoom scrim>` — image drifts within its frame and settles. The inner layer is inset −12% so `shift` (capped at 9%) can never expose a gap.
+
+**GSAP is a deliberate exception, not the second animation system** — `components/shared/gsap.tsx`. It exists for the two effects Framer genuinely cannot do. Do not port anything else onto it; two ways to do the same thing is the failure mode this file is scoped to avoid.
+
+- `<SplitLine delay inView>` — per-character reveal via SplitText. Needs the DOM split into glyph spans. Waits on `document.fonts.ready`, because splitting against the fallback face measures the wrong glyph boxes. **Plays once** — the only unscrubbed motion on the site, used on the hero headline and nowhere else.
+- `<HorizontalTrack>` — real ScrollTrigger pinning with a scrubbed horizontal timeline, plus a progress rule (pinning removes the scrollbar as a position cue). Desktop only; under `md` the same markup is a native scroll-snap carousel, because hijacking scroll direction on a phone fights the gesture the user already has.
 
 Rules that are easy to get wrong:
 
-- **Distances are damped to 34% under `md`** inside the primitives (`MOBILE_DAMPING`). Don't add responsive variants at the call site.
+- **Distances are damped to 55% under `md`** inside the Framer primitives (`MOBILE_SCALE`). Don't add responsive variants at the call site. Scale/rotate/opacity are viewport-independent and are not damped.
+- **`opacity: 0` does not remove an element from the tab order.** `SceneLayer` and `ScrubIn` therefore drive `visibility` off the same value — a scene that has not assembled yet must not put invisible links in the tab order (WCAG 2.4.11). If you add a new primitive that animates opacity from 0, do the same.
 - **`aria-hidden` on a custom component is silently dropped.** TypeScript exempts hyphenated JSX attributes from excess-property checks, so it compiles and does nothing. Put `aria-hidden` on the rendered element inside, never on `<Parallax>`/`<Drift>`.
 - **Decorative oversized type uses `z-0` plus `relative z-10` on the content**, not `-z-10` — a negative index escapes an ancestor that isn't a stacking context.
+- **`.split-line-mask` in `globals.css` carries `padding-bottom: 0.14em`.** SplitText's line mask clips at the padding edge; without it the display serif's descenders are sheared off. The class name is derived from `linesClass`, so the two must stay in step.
 - `body { overflow-x: clip }` in `globals.css` is the backstop for bleeding images and drifting type. `clip`, not `hidden` — `hidden` would create a scroll container and break the sticky navbar.
 
-The home page is seven scenes: Hero → StudioNote → FullBleed → SelectedWork → Categories → Process → CtaBanner, numbered `(01)`–`(06)` in their mono eyebrows (FullBleed is an unnumbered image band that paces the middle).
+The home page is seven scenes: Hero → StudioNote → FullBleed → SelectedWork → Categories → Process → CtaBanner, numbered `(01)`–`(06)` in their mono eyebrows (FullBleed is an unnumbered image band that paces the middle). SelectedWork is the horizontal track; the rest are vertical pinned `Scene`s.
 
 **Tonal contrast is deliberate and load-bearing.** An all-parchment page reads flat no matter how large the type is, so the scenes alternate: paper → `bg-inverse-surface` (near-black) → image → paper → paper → `bg-surface-container-low` → `bg-primary` (forest green). Decorative oversized type sits at 5–7% opacity — below that it is invisible in practice. Don't flatten these back to a single surface.
 
@@ -118,7 +122,8 @@ The home page is seven scenes: Hero → StudioNote → FullBleed → SelectedWor
 
 - **`@base-ui/react`** — accessible UI primitives behind the shadcn components.
 - **`framer-motion`** — scroll-linked and entrance animation (see Motion above).
-- **`lenis`** — inertial smooth scrolling (see Motion above).
+- **`gsap`** — SplitText and ScrollTrigger only, behind `components/shared/gsap.tsx` (see Motion above). SplitText is free as of GSAP 3.13; no Club licence is needed.
+- **`lenis`** — inertial smooth scrolling (see Motion above). `gsap.tsx` binds `ScrollTrigger.update` to Lenis's scroll event so the two rAF loops cannot read the position a frame apart.
 - **`class-variance-authority`** — variant definitions in `components/ui`.
 - **`@portabletext/react`** — renders Sanity Portable Text (rich text) blocks.
 - **`@tailwindcss/typography`** — `prose` classes for the product description, token-overridden inline.
