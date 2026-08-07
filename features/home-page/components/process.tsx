@@ -27,7 +27,7 @@ const steps = [
 export default function Process() {
   return (
     <Scene
-      length={1.7}
+      length={2.5}
       stageClassName="flex items-center overflow-hidden bg-surface-container-low px-6"
     >
       {/* Background layer — slowest */}
@@ -83,7 +83,8 @@ export default function Process() {
             <SceneLayer
               key={step.n}
               as="div"
-              range={[0.3 + i * 0.14, 0.55 + i * 0.14]}
+              // Last step lands at 0.70, clear of the next Curtain's 0.75 hold.
+              range={[0.26 + i * 0.075, 0.475 + i * 0.075]}
               y={[70 + i * 30, 0]}
               opacity={[0, 1]}
             >

@@ -77,6 +77,23 @@
     }
   }
 
+  /* Hero arrival. The one entrance on the site that isn't scrubbed — nothing is
+     above the hero to scroll it into view, so it has to play on load. Stagger
+     siblings with `[animation-delay:*]`.
+
+     Never put this on a <SceneLayer> itself: the layer drives opacity from an
+     inline MotionValue, a CSS animation outranks inline styles, and `both` fill
+     would keep outranking it after the animation ends — the layer would never
+     fade out again. It goes on the content inside. */
+  --animate-rise: rise 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+
   /* §23 — sharp shape language, nothing above 12px */
   --radius: 0.25rem;
   --radius-sm: 0.25rem;
@@ -122,9 +139,10 @@
   .split-line-mask {
     padding-bottom: 0.14em;
   }
-  /* Native scroll-snap carousel under md, where HorizontalTrack does not pin.
-     Hides the scrollbar without hiding the fact that it scrolls — the slides
-     are deliberately cut off at the viewport edge. */
+  /* Scroll-snap carousels. Hides the scrollbar without hiding the fact that it
+     scrolls — the slides are deliberately cut off at the viewport edge. Opt in
+     per carousel: SelectedWork keeps its bar, since that whole row is the
+     section and there is no other position cue. */
   .no-scrollbar {
     scrollbar-width: none;
   }

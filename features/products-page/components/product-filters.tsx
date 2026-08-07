@@ -1,52 +1,79 @@
 "use client";
 
 import { useCategories } from "@/hooks/use-categories";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+
+/**
+ * The catalogue's index bar.
+ *
+ * Two deliberate departures from what this was:
+ *
+ * 1. **No chips.** A row of bordered rectangles is the control-panel look
+ *    PRODUCT.md lists as an anti-reference, and WINDRUNNER rations borders to
+ *    real objects. These are text links — the active one is stated in forest
+ *    green with a rule under it, which is the same vocabulary the rest of the
+ *    site uses for a selected thing.
+ * 2. **Named price bands, not two number inputs.** "Discovery over search":
+ *    a gift shopper does not arrive knowing they want ₱250–₱480 of crochet.
+ *    Asking them to type two numbers is a hunting interface on a browsing page.
+ *    The bands map to the same min/max the query already takes.
+ */
+
+export const MAX_PRICE_LIMIT = 1000;
+
+export interface PriceBand {
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+}
+
+export const PRICE_BANDS: PriceBand[] = [
+  { id: "any", label: "Any price", min: 0, max: MAX_PRICE_LIMIT },
+  { id: "under-300", label: "Under ₱300", min: 0, max: 300 },
+  { id: "mid", label: "₱300 — 600", min: 300, max: 600 },
+  { id: "over-600", label: "Over ₱600", min: 600, max: MAX_PRICE_LIMIT },
+];
 
 interface ProductFiltersProps {
   selectedCategory: string | null;
   onCategoryChange: (slug: string | null) => void;
-  minPrice: number;
-  maxPrice: number;
-  onMinPriceChange: (value: number) => void;
-  onMaxPriceChange: (value: number) => void;
+  bandId: string;
+  onBandChange: (id: string) => void;
   onClearFilters: () => void;
 }
 
-const MAX_PRICE_LIMIT = 1000;
-
-function chip(active: boolean) {
+/** Borderless, mono, and the selected one is the only coloured thing here. */
+function option(active: boolean) {
   return cn(
-    "cursor-pointer rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.05em] transition-colors",
+    "cursor-pointer border-b pb-1 font-mono text-[11px] tracking-[0.05em] uppercase transition-colors",
     active
-      ? "border-primary bg-primary text-on-primary"
-      : "border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface",
+      ? "border-primary text-primary"
+      : "border-transparent text-on-surface-variant hover:text-on-surface",
   );
 }
+
+const legend = "font-mono text-[11px] tracking-[0.05em] text-on-surface-variant/70 uppercase";
 
 export default function ProductFilters({
   selectedCategory,
   onCategoryChange,
-  minPrice,
-  maxPrice,
-  onMinPriceChange,
-  onMaxPriceChange,
+  bandId,
+  onBandChange,
   onClearFilters,
 }: ProductFiltersProps) {
   const { categories, loading } = useCategories();
-
-  const hasActiveFilters =
-    selectedCategory !== null || minPrice > 0 || maxPrice < MAX_PRICE_LIMIT;
+  const hasActiveFilters = selectedCategory !== null || bandId !== "any";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <span className={cn(legend, "w-14 shrink-0")}>Kind</span>
         <button
           type="button"
           aria-pressed={selectedCategory === null}
           onClick={() => onCategoryChange(null)}
-          className={chip(selectedCategory === null)}
+          className={option(selectedCategory === null)}
         >
           Everything
         </button>
@@ -61,7 +88,7 @@ export default function ProductFilters({
                 onClick={() =>
                   onCategoryChange(selectedCategory === slug ? null : slug)
                 }
-                className={chip(selectedCategory === slug)}
+                className={option(selectedCategory === slug)}
               >
                 {cat.title}
               </button>
@@ -69,46 +96,30 @@ export default function ProductFilters({
           })}
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
-          ₱
-        </span>
-        <Input
-          type="number"
-          min={0}
-          placeholder="Min"
-          aria-label="Minimum price in pesos"
-          value={minPrice === 0 ? "" : minPrice}
-          onChange={(e) => {
-            const val = parseInt(e.target.value);
-            onMinPriceChange(isNaN(val) ? 0 : val);
-          }}
-          className="h-8 max-w-[88px] font-mono text-sm"
-        />
-        <span className="font-mono text-xs text-on-surface-variant">—</span>
-        <Input
-          type="number"
-          min={0}
-          placeholder="Max"
-          aria-label="Maximum price in pesos"
-          value={maxPrice >= MAX_PRICE_LIMIT ? "" : maxPrice}
-          onChange={(e) => {
-            const val = parseInt(e.target.value);
-            onMaxPriceChange(isNaN(val) ? MAX_PRICE_LIMIT : val);
-          }}
-          className="h-8 max-w-[88px] font-mono text-sm"
-        />
-      </div>
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <span className={cn(legend, "w-14 shrink-0")}>Price</span>
+        {PRICE_BANDS.map((band) => (
+          <button
+            key={band.id}
+            type="button"
+            aria-pressed={bandId === band.id}
+            onClick={() => onBandChange(band.id)}
+            className={option(bandId === band.id)}
+          >
+            {band.label}
+          </button>
+        ))}
 
-      {hasActiveFilters && (
-        <button
-          type="button"
-          onClick={onClearFilters}
-          className="font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase underline underline-offset-4 transition-colors hover:text-on-surface"
-        >
-          Reset
-        </button>
-      )}
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="ml-auto cursor-pointer font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase underline underline-offset-4 transition-colors hover:text-on-surface"
+          >
+            Clear
+          </button>
+        )}
+      </div>
     </div>
   );
 }

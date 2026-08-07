@@ -9,6 +9,7 @@ import {
   Parallax,
   ScrubIn,
   ScrubLine,
+  useDesktop,
 } from "@/components/shared/scroll";
 import { urlFor } from "@/sanity/client";
 import { getDisplayPrice } from "@/lib/utils";
@@ -25,6 +26,7 @@ const backLink =
 
 export default function SingleProductPage({ slug }: SingleProductPageProps) {
   const { product, related, loading, error } = useProduct(slug);
+  const desktop = useDesktop();
 
   if (loading) {
     return (
@@ -99,7 +101,10 @@ export default function SingleProductPage({ slug }: SingleProductPageProps) {
                   <dd className="text-on-surface">{product.category.title}</dd>
                 </div>
               )}
-              <div className="flex items-baseline gap-2">
+              {/* Desktop only. On mobile the serif price is the very next thing
+                  on the page, and stating it twice a few lines apart reads as a
+                  mistake rather than as a spec readout. */}
+              <div className="hidden items-baseline gap-2 md:flex">
                 <dt className="text-on-surface-variant/70">Price</dt>
                 <dd className="text-on-surface">{price || "On request"}</dd>
               </div>
@@ -116,21 +121,44 @@ export default function SingleProductPage({ slug }: SingleProductPageProps) {
         </div>
       </section>
 
-      {/* Scene 2 — the piece. Images scroll, the spec column sticks alongside. */}
-      <section className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-6 pb-32 md:grid-cols-12 md:gap-16">
-        <div className="md:col-span-7">
-          <ProductImages
-            featuredImage={product.featured_image}
-            gallery={product.gallery}
-            title={product.title}
-          />
-        </div>
-        <div className="md:col-span-5">
-          <div className="md:sticky md:top-[calc(var(--nav-h)_+_3rem)]">
-            <ProductInfo product={product} />
+      {/*
+        Scene 2 — the piece.
+
+        Desktop is unchanged: images scroll past a sticky spec column. Mobile is a
+        different order rather than the same grid collapsed, because collapsing it
+        put the entire image stack between the title and the price. Price sits
+        directly under the masthead, then the rail, then the rest.
+      */}
+      {desktop ? (
+        <section className="mx-auto grid w-full max-w-7xl grid-cols-12 gap-16 px-6 pb-32">
+          <div className="col-span-7">
+            <ProductImages
+              featuredImage={product.featured_image}
+              gallery={product.gallery}
+              title={product.title}
+            />
           </div>
-        </div>
-      </section>
+          <div className="col-span-5">
+            <div className="sticky top-[calc(var(--nav-h)_+_3rem)]">
+              <ProductInfo product={product} />
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="mx-auto w-full max-w-7xl px-6 pb-24">
+          <ProductInfo product={product} only="price" />
+          <div className="mt-8">
+            <ProductImages
+              featuredImage={product.featured_image}
+              gallery={product.gallery}
+              title={product.title}
+            />
+          </div>
+          <div className="mt-12">
+            <ProductInfo product={product} only="details" />
+          </div>
+        </section>
+      )}
 
       {/* Scene 3 — the rest of the family. Without this the page is a dead end:
           back, or leave for Facebook. "Discovery over search" needs somewhere
@@ -146,8 +174,13 @@ export default function SingleProductPage({ slug }: SingleProductPageProps) {
           </div>
 
           {/* Native scroll-snap rail — no pinning here, this is a footer aside
-              and hijacking scroll for it would be out of proportion. */}
-          <ul className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 md:gap-8">
+              and hijacking scroll for it would be out of proportion.
+
+              `scroll-px-6` is what stops the cards reading as cut off on both
+              sides: snap positions ignore the container's padding, so without it
+              a snapped card sits flush against the viewport edge rather than on
+              the page's gutter line, and the first and last look sliced. */}
+          <ul className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 md:gap-8">
             {related.map((item, i) => (
               <RelatedCard key={item._id} item={item} index={i} />
             ))}
@@ -197,7 +230,9 @@ function RelatedCard({ item, index }: { item: RelatedProduct; index: number }) {
     : null;
 
   return (
-    <li className="w-[62vw] shrink-0 snap-start sm:w-[38vw] md:w-[22vw]">
+    // 72vw on phones, not 62 — a two-line serif title needs the width, and the
+    // remaining peek still says the rail scrolls.
+    <li className="w-[72vw] shrink-0 snap-start sm:w-[38vw] md:w-[22vw]">
       <Link href={`/products/${item.slug}`} className="group/rel block">
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-surface-container-high">
           {imageUrl && (
@@ -206,21 +241,25 @@ function RelatedCard({ item, index }: { item: RelatedProduct; index: number }) {
               alt={item.title}
               fill
               className="object-cover saturate-[0.94] contrast-[1.03] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/rel:scale-[1.04]"
-              sizes="(max-width: 640px) 62vw, (max-width: 768px) 38vw, 22vw"
+              sizes="(max-width: 640px) 72vw, (max-width: 768px) 38vw, 22vw"
             />
           )}
         </div>
-        <div className="flex items-baseline gap-3 pt-4">
-          <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
+        <div className="flex items-start gap-3 pt-4">
+          <span className="shrink-0 pt-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-on-surface transition-colors group-hover/rel:text-primary-container">
+            {/* Serif and two lines, matching the catalogue card — `truncate` on a
+                14px sans label was where the identity went missing. */}
+            <h3 className="line-clamp-2 font-serif text-lg leading-[1.15] tracking-[-0.01em] text-on-surface transition-colors group-hover/rel:text-primary-container">
               {item.title}
-            </p>
-            <p className="mt-1 font-mono text-xs text-on-surface-variant">
+            </h3>
+            <p className="mt-1.5 font-mono text-xs text-on-surface-variant tabular-nums">
               {price || "On request"}
-              {item.hasVariants && " · variants"}
+              {item.hasVariants && (
+                <span className="text-on-surface-variant/70"> · variants</span>
+              )}
             </p>
           </div>
         </div>

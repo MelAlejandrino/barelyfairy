@@ -2,7 +2,9 @@ import {useState, useEffect, useMemo} from "react";
 import {client} from "@/sanity/client";
 import type {Product} from "@/types/products";
 
-const PAGE_SIZE = 5;
+/** 3 full rows of the 3-column catalogue grid. At 5 the last row was a stub and
+ *  a small catalogue paginated for no reason. */
+export const PAGE_SIZE = 9;
 
 interface UseProductsFilters {
     categorySlug?: string | null;
@@ -17,6 +19,8 @@ interface UseProductsReturn {
     error: Error | null;
     currentPage: number;
     totalPages: number;
+    /** Every match, not just this page — the catalogue reports its real size. */
+    totalCount: number;
     goToPage: (page: number) => void;
 }
 
@@ -113,5 +117,5 @@ export function useProducts(filters?: UseProductsFilters): UseProductsReturn {
         setCurrentPage(page);
     }
 
-    return {products, loading, error, currentPage, totalPages, goToPage};
+    return {products, loading, error, currentPage, totalPages, totalCount, goToPage};
 }

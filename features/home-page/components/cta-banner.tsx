@@ -18,7 +18,13 @@ const TICKER = [
 export default function CtaBanner() {
   return (
     <Scene
-      length={1.5}
+      // Nothing is stacked over this one — the footer follows it in normal flow,
+      // outside <main>. `handover` would reserve the tail of the track for a wipe
+      // that never comes, which left most of a screen of scrolling where the
+      // composition just sat there finished. That dead scroll read as the end of
+      // the page, so the footer went unnoticed. Shorter track, no reservation.
+      length={2}
+      handover={false}
       stageClassName="flex flex-col justify-between overflow-hidden bg-primary px-6 py-16 text-on-primary"
     >
       <SceneLayer range={[0, 0.15]} y={[30, 0]} opacity={[0, 1]}>
@@ -33,7 +39,7 @@ export default function CtaBanner() {
             <SceneLayer
               as="span"
               range={[0.06, 0.3]}
-              y={[130, 0]}
+              y={[190, 0]}
               className="block"
             >
               Come
@@ -43,7 +49,7 @@ export default function CtaBanner() {
             <SceneLayer
               as="span"
               range={[0.14, 0.38]}
-              y={[130, 0]}
+              y={[190, 0]}
               className="block pl-[10vw] italic"
             >
               say hi
@@ -52,7 +58,7 @@ export default function CtaBanner() {
         </h2>
 
         <SceneLayer
-          range={[0.35, 0.62]}
+          range={[0.32, 0.6]}
           y={[70, 0]}
           opacity={[0, 1]}
           className="mt-12"
@@ -81,7 +87,7 @@ export default function CtaBanner() {
         </SceneLayer>
       </div>
 
-      <SceneLayer range={[0.55, 0.8]} y={[50, 0]} opacity={[0, 1]}>
+      <SceneLayer range={[0.58, 0.86]} y={[50, 0]} opacity={[0, 1]}>
         <div className="mx-auto w-full max-w-7xl">
           {/* Ticker — the one element that moves on its own clock */}
           <div className="mb-8 flex overflow-hidden border-y border-on-primary/15 py-3">

@@ -19,7 +19,7 @@ const CODA = ["I've been making them for", "other people ever since."];
 export default function StudioNote() {
   return (
     <Scene
-      length={1.8}
+      length={2.5}
       stageClassName="flex items-center bg-inverse-surface px-6 text-inverse-on-surface"
     >
       {/* Background layer — the slowest thing in the scene */}
@@ -82,7 +82,7 @@ export default function StudioNote() {
 
         {/* Signature arrives last and drifts against the quote */}
         <SceneLayer
-          range={[0.55, 0.85]}
+          range={[0.6, 1]}
           y={[60, 0]}
           opacity={[0, 1]}
           className="mt-14"

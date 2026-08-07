@@ -16,7 +16,7 @@ export default function FullBleed({
   word: string;
 }) {
   return (
-    <Scene length={1.4} stageClassName="relative">
+    <Scene length={2.5} stageClassName="relative bg-surface">
       {/* Image: slowest and largest movement in the scene */}
       {/* -inset-y-[14%] gives the layer room to travel into. Without it a
           y-translate on a flush box exposes the page behind it as a strip. */}

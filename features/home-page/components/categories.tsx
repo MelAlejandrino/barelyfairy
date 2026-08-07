@@ -20,6 +20,14 @@ export interface CategorySummary {
   imageUrl?: string;
 }
 
+/** Scene progress by which the last row must have finished arriving. Stay under
+ *  the next section's `CURTAIN_HOLD` or the tail row gets wiped over. */
+const ROWS_DONE_BY = 0.7;
+/** When the first row starts. The heading assembles before this. */
+const ROW_START = 0.2;
+/** How much progress one row takes to travel in. */
+const ROW_REVEAL = 0.2;
+
 export default function Categories({
   categories,
 }: {
@@ -45,11 +53,20 @@ export default function Categories({
 
   if (categories.length === 0) return null;
 
+  // The rows must all be in before the next section's Curtain starts its wipe,
+  // so the stagger is normalised against the row count rather than fixed — six
+  // categories used to push the last row's arrival past 0.99, where it was still
+  // fading in as Process slid over it.
+  const step =
+    categories.length > 1
+      ? (ROWS_DONE_BY - ROW_REVEAL - ROW_START) / (categories.length - 1)
+      : 0;
+
   return (
     <Scene
-      length={1.7}
+      length={2.5}
       className="scroll-mt-20"
-      stageClassName="flex items-center px-6"
+      stageClassName="flex items-center bg-surface px-6"
     >
       <div
         ref={ref}
@@ -79,7 +96,7 @@ export default function Categories({
           <div className="mb-20 flex flex-wrap items-end justify-between gap-6">
             <div>
               <SceneLayer
-                range={[0, 0.18]}
+                range={[0, 0.12]}
                 y={[40, 0]}
                 opacity={[0, 1]}
                 className="mb-8"
@@ -92,8 +109,8 @@ export default function Categories({
                 <span className="block overflow-hidden pb-[0.14em]">
                   <SceneLayer
                     as="span"
-                    range={[0.04, 0.24]}
-                    y={[110, 0]}
+                    range={[0.03, 0.15]}
+                    y={[140, 0]}
                     className="block"
                   >
                     Three kinds
@@ -102,8 +119,8 @@ export default function Categories({
                 <span className="block overflow-hidden pb-[0.14em]">
                   <SceneLayer
                     as="span"
-                    range={[0.1, 0.3]}
-                    y={[110, 0]}
+                    range={[0.06, 0.18]}
+                    y={[140, 0]}
                     className="block italic"
                   >
                     of thing
@@ -111,7 +128,7 @@ export default function Categories({
                 </span>
               </h2>
             </div>
-            <SceneLayer range={[0.14, 0.34]} y={[50, 0]} opacity={[0, 1]}>
+            <SceneLayer range={[0.09, 0.2]} y={[50, 0]} opacity={[0, 1]}>
               <p className="max-w-xs leading-relaxed text-on-surface-variant">
                 Pick a family and I&apos;ll show you everything in it.
               </p>
@@ -124,7 +141,7 @@ export default function Categories({
               <SceneLayer
                 key={cat._id}
                 as="div"
-                range={[0.34 + i * 0.13, 0.56 + i * 0.13]}
+                range={[ROW_START + i * step, ROW_START + i * step + ROW_REVEAL]}
                 y={[64, 0]}
                 opacity={[0, 1]}
               >

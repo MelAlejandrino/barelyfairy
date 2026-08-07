@@ -47,6 +47,13 @@ const SPRING = { stiffness: 190, damping: 38, mass: 0.28 } as const;
 /** Phones keep every movement, at a little over half the travel. */
 const MOBILE_SCALE = 0.55;
 
+/**
+ * Progress at which a `Curtain` releases and starts its wipe. Declared here
+ * because `Scene` reserves the matching tail of its own track — the two are one
+ * mechanism. See `Curtain` below and the overlap note in the home page.
+ */
+export const CURTAIN_HOLD = 0.2;
+
 /** Matches at `md`. Starts false so SSR and phones agree on the calmer value. */
 export function useDesktop() {
   const [desktop, setDesktop] = useState(false);
@@ -77,6 +84,15 @@ interface SceneProps {
   className?: string;
   /** Applied to the pinned stage (backgrounds, padding). */
   stageClassName?: string;
+  /**
+   * Whether a `Curtain` wipes the next section over this one. When it does, the
+   * published progress reaches 1 early — at the point the wipe begins — so every
+   * `SceneLayer` inside finishes before it is covered, without any of them
+   * knowing the handover exists. Turn it off for a standalone scene with nothing
+   * stacked after it (the products page hero), which would otherwise reserve a
+   * tail it never uses.
+   */
+  handover?: boolean;
 }
 
 export function Scene({
@@ -84,6 +100,7 @@ export function Scene({
   length = 2,
   className,
   stageClassName,
+  handover = true,
 }: SceneProps) {
   const ref = useRef<HTMLElement>(null);
   // start/start → end/end: 0 when the track's top reaches the top of the
@@ -92,6 +109,16 @@ export function Scene({
     target: ref,
     offset: ["start start", "end end"],
   });
+
+  // The wipe takes the last `1 - CURTAIN_HOLD` of one viewport height, and this
+  // track is `length - 1` viewport heights long — so that is the fraction of it
+  // the handover claims. Publishing progress that hits 1 at the start of the
+  // wipe is what keeps every layer's range honest: the ranges are written
+  // against the composition, and the tail reservation stays out of their way.
+  const contentEnd = handover
+    ? Math.max(0.05, 1 - (1 - CURTAIN_HOLD) / (length - 1))
+    : 1;
+  const progress = useTransform(scrollYProgress, [0, contentEnd], [0, 1]);
 
   return (
     <section
@@ -108,7 +135,7 @@ export function Scene({
           stageClassName,
         )}
       >
-        <SceneContext.Provider value={scrollYProgress}>
+        <SceneContext.Provider value={progress}>
           {children}
         </SceneContext.Provider>
       </div>
@@ -143,7 +170,8 @@ interface SceneLayerProps {
 /**
  * Maps a slice of the enclosing Scene's progress onto transforms.
  *
- * Outside a Scene it renders static, so it is always safe to use.
+ * Outside a Scene — and under reduced motion — it renders as a plain static
+ * element with no transforms at all, i.e. fully visible. Safe to use anywhere.
  */
 export function SceneLayer({
   children,
@@ -203,6 +231,86 @@ export function SceneLayer({
     >
       {children}
     </Component>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Curtain — the handover between two stacked scenes
+// ---------------------------------------------------------------------------
+
+/**
+ * Holds a section down at the fold while the scene above it plays, then wipes it
+ * up over that scene's last `1 - hold` of progress.
+ *
+ * This exists because of how the home page stacks (see `features/home-page/
+ * page.tsx`): each section is pulled up by one stage height so it reaches the
+ * top exactly as the scene above finishes. Left in flow, that means it rises
+ * *linearly across the whole scene* — half a screen covered at halfway through —
+ * which cuts off content that is still arriving. The fix is to decouple travel
+ * from scroll: sit still until the scene above is done, then move a full stage
+ * height in a fraction of the distance.
+ *
+ * `hold` is when the wipe starts, in that section's own fold-to-top travel, so
+ * the runway is `(1 - hold)` of one viewport height for a full stage height of
+ * travel — `1 / (1 - hold)` times scroll speed. Keep that multiplier low. At
+ * 4x it reads as the section being thrown at you, no matter how it is eased;
+ * the scene above needs a longer track instead, so the runway can be longer.
+ *
+ * Whatever plays in the scene above must be **finished by `hold`** — that is the
+ * contract, and the reason the staggers in Categories and Process normalise
+ * against their item count instead of running off the end.
+ *
+ * The transform goes on an inner element, never on the measured one. Framer
+ * measures the target with `getBoundingClientRect`, which *includes* our own
+ * `y` — transforming the target feeds progress back into itself, and the
+ * oscillation shows up as a flickering seam that judders as you scroll.
+ */
+/** Ease-in-out cubic. No velocity jump at the hold, soft landing at the top. */
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+export function Curtain({
+  children,
+  hold = CURTAIN_HOLD,
+  className,
+}: {
+  children: ReactNode;
+  hold?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  // 0 → 1 as this section's own top edge travels from the fold to the viewport
+  // top. That is one viewport height of scroll, whatever the scene above is.
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "start start"],
+  });
+
+  // svh can't be interpolated, and the offset is a stage height, so read it in
+  // px. Height-only viewport changes (mobile toolbars) need the resize listener.
+  const [vh, setVh] = useState(0);
+  useEffect(() => {
+    const measure = () => setVh(window.innerHeight);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  // Cancels the natural rise up to `hold`, then releases it. The section's own
+  // flow already moves it 100svh across this range; adding back `hold * vh` at
+  // the breakpoint is what pins it to the fold until then. The first segment is
+  // linear because it is cancelling linear motion — only the release is eased.
+  const y = useTransform(scrollYProgress, [0, hold, 1], [0, hold * vh, 0], {
+    ease: [(t) => t, easeInOutCubic],
+  });
+
+  if (shouldReduceMotion) return <div className={className}>{children}</div>;
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ y }}>{children}</motion.div>
+    </div>
   );
 }
 

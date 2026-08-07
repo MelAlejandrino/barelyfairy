@@ -14,19 +14,28 @@ interface HeroProps {
 }
 
 /**
- * (01). Pinned for 1.4 screens: the composition assembles over the first ~45%
- * of the track and departs over the rest, every layer at its own rate. All of
- * it is scrubbed, so scrolling back up reassembles it exactly.
+ * (01). Pinned for one screen: the composition assembles over the first ~45% of
+ * the track and departs over the rest, every layer at its own rate. All of that
+ * is scrubbed, so scrolling back up reassembles it exactly. StudioNote rises
+ * over the stage across that same screen — see the overlap note in page.tsx,
+ * which is also why `length` can't drop below 2.
+ *
+ * The arrival is the exception. Nothing sits above the hero to scroll it into
+ * view, so every element rises in on load — `animate-rise` staggered by
+ * `[animation-delay:*]`, with the headline's per-character `SplitLine` woven
+ * into the same sequence. Read the delays top to bottom; they are the order.
+ *
+ * `animate-rise` never goes on a `SceneLayer` itself — see globals.css.
  */
 export default function Hero({ image }: HeroProps) {
   return (
     <Scene
-      length={1.4}
+      length={2.5}
       stageClassName="grid grid-rows-[auto_1fr_auto] gap-y-[3svh] pt-[5svh] pb-[3svh] pl-6 pr-6 md:pr-0"
     >
       {/* Slowest layer: leads the scroll slightly and zooms out across the scene */}
       {image && (
-        <div className="absolute inset-y-0 right-0 z-0 hidden w-[36%] overflow-hidden md:block">
+        <div className="absolute inset-y-0 right-0 z-0 hidden w-[36%] animate-rise overflow-hidden motion-reduce:animate-none md:block">
           <SceneLayer
             y={[0, -70]}
             scale={[1.1, 1]}
@@ -54,18 +63,22 @@ export default function Hero({ image }: HeroProps) {
 
       {/* Chrome: barely moves, fades earliest */}
       <SceneLayer
-        range={[0, 0.45]}
+        range={[0, 0.85]}
         y={[0, -28]}
         opacity={[1, 0]}
         className="relative z-10 flex w-full items-baseline justify-between font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase md:pr-[44%]"
       >
-        <span>(01) — Barely Fairy, crochet studio</span>
-        <span className="hidden sm:inline">Philippines</span>
+        <span className="animate-rise [animation-delay:80ms] motion-reduce:animate-none">
+          (01) — Barely Fairy, crochet studio
+        </span>
+        <span className="hidden animate-rise [animation-delay:140ms] motion-reduce:animate-none sm:inline">
+          Philippines
+        </span>
       </SceneLayer>
 
       <div className="relative z-10 flex min-h-0 w-full flex-col justify-center md:pr-[44%]">
         {/* Headline lags the page on the way out */}
-        <SceneLayer range={[0, 0.85]} y={[0, 120]} opacity={[1, 0]}>
+        <SceneLayer range={[0, 1]} y={[0, 120]} opacity={[1, 0]}>
           {/* The only per-character reveal on the site. It is the first thing
               anyone sees and it plays once — everywhere else, motion is
               scrubbed to the scroll position. */}
@@ -79,17 +92,18 @@ export default function Hero({ image }: HeroProps) {
 
         {/* Copy travels further and starts a beat later */}
         <SceneLayer
-          range={[0.05, 0.7]}
+          range={[0.05, 0.94]}
           y={[0, 70]}
           opacity={[1, 0]}
           className="mt-[3svh] max-w-md md:ml-[10vw]"
         >
-          <p className="leading-relaxed text-on-surface-variant md:text-lg">
+          {/* Lands after the headline's per-character reveal has got going. */}
+          <p className="animate-rise leading-relaxed text-on-surface-variant [animation-delay:460ms] motion-reduce:animate-none md:text-lg">
             Flowers that never wilt, small creatures with opinions, and the kind
             of keychain you actually notice. Worked stitch by stitch, by me,
             after you ask for it.
           </p>
-          <div className="mt-[3svh] flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-[3svh] flex animate-rise flex-wrap items-center gap-x-6 gap-y-3 [animation-delay:580ms] motion-reduce:animate-none">
             <Link
               href="/products"
               className="inline-flex items-center justify-center rounded-sm bg-primary px-6 py-3 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container active:scale-[0.98]"
@@ -109,12 +123,12 @@ export default function Hero({ image }: HeroProps) {
 
       {/* Bottom colophon: the least movement of anything on screen */}
       <SceneLayer
-        range={[0, 0.4]}
+        range={[0, 0.8]}
         y={[0, -16]}
         opacity={[1, 0]}
         className="relative z-10 w-full md:pr-[44%]"
       >
-        <div className="mb-3 hidden overflow-hidden border-y border-outline-variant py-2 lg:flex">
+        <div className="mb-3 hidden animate-rise overflow-hidden border-y border-outline-variant py-2 [animation-delay:660ms] motion-reduce:animate-none lg:flex">
           {[0, 1].map((track) => (
             <div
               key={track}
@@ -131,7 +145,7 @@ export default function Hero({ image }: HeroProps) {
           ))}
         </div>
 
-        <dl className="flex w-full flex-wrap items-baseline gap-x-8 gap-y-2 border-t border-outline-variant pt-4 font-mono text-[11px] tracking-[0.05em] uppercase lg:border-t-0 lg:pt-0">
+        <dl className="flex w-full animate-rise flex-wrap items-baseline gap-x-8 gap-y-2 border-t border-outline-variant pt-4 font-mono text-[11px] tracking-[0.05em] uppercase [animation-delay:740ms] motion-reduce:animate-none lg:border-t-0 lg:pt-0">
           {madeWith.map(([term, value]) => (
             <div key={term} className="flex items-baseline gap-2">
               <dt className="text-on-surface-variant/70">{term}</dt>

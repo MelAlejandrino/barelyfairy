@@ -14,22 +14,23 @@ import { SplitText } from "gsap/SplitText";
 import { cn } from "@/lib/utils";
 
 /**
- * The two things GSAP does that Framer Motion cannot.
+ * The one thing GSAP does that Framer Motion cannot.
  *
  * Everything else on this site stays on Framer (`scroll.tsx`) — one scroll
  * system is the point, and duplicating Parallax/ScrubIn here would just mean
- * two ways to do the same thing. This file exists for exactly two effects:
+ * two ways to do the same thing. This file exists for exactly one effect:
  *
- *   - <SplitLine>     per-character reveal. Needs the DOM split into glyph
- *                     spans; Framer has no equivalent and hand-rolling it
- *                     breaks ligatures, kerning and screen readers.
- *   - <HorizontalTrack>  real pinning with a scrubbed horizontal timeline.
- *                     Framer's sticky-based Scene can fake pinning but not the
- *                     resize-safe `end: () => +=distance` recalculation that
- *                     makes a side-scroll gallery hold up.
+ *   - <SplitLine>  per-character reveal. Needs the DOM split into glyph spans;
+ *                  Framer has no equivalent and hand-rolling it breaks
+ *                  ligatures, kerning and screen readers.
  *
- * Both render static under `prefers-reduced-motion`, same contract as
- * `scroll.tsx`.
+ * There was also a <HorizontalTrack> that pinned the SelectedWork section and
+ * scrubbed it sideways. It was removed: ScrollTrigger's pin injects a spacer and
+ * rewrites layout around it, and its scrub easing stacked on Lenis's, which made
+ * that section lag. The same choreography now runs on `Scene` (CSS sticky) with
+ * one Framer transform. Pinning belongs there, not here.
+ *
+ * Renders static under `prefers-reduced-motion`, same contract as `scroll.tsx`.
  */
 
 if (typeof window !== "undefined") {
@@ -56,13 +57,6 @@ function bridgeLenis() {
   if (!lenis) return; // reduced motion — Lenis never started, nothing to sync
   lenis.on("scroll", ScrollTrigger.update);
   bridged = true;
-}
-
-/** Scroll the page through Lenis when it is running, natively when it isn't. */
-function scrollWindowTo(y: number) {
-  const lenis = window.__lenis;
-  if (lenis) lenis.scrollTo(y, { duration: 0.6 });
-  else window.scrollTo({ top: y, behavior: "auto" });
 }
 
 // ---------------------------------------------------------------------------
@@ -153,123 +147,3 @@ export function SplitLine({
   );
 }
 
-// ---------------------------------------------------------------------------
-// HorizontalTrack — pinned side-scroll
-// ---------------------------------------------------------------------------
-
-interface HorizontalTrackProps {
-  children: ReactNode;
-  className?: string;
-  /** Applied to the flex row that actually travels. */
-  trackClassName?: string;
-}
-
-/**
- * Pins its section and converts vertical scroll into horizontal travel.
- *
- * Desktop only, and deliberately so — hijacking scroll direction on a phone
- * fights the gesture the user already knows. Under `md` the same markup is a
- * native scroll-snap carousel, which is both cheaper and better there.
- *
- * Direct children are the slides; give them a fixed width.
- */
-export function HorizontalTrack({
-  children,
-  className,
-  trackClassName,
-}: HorizontalTrackProps) {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-
-  useIsomorphicLayoutEffect(() => {
-    const section = sectionRef.current;
-    const track = trackRef.current;
-    if (!section || !track) return;
-    if (prefersReducedMotion()) return;
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
-
-    bridgeLenis();
-
-    // Read fresh every time: `invalidateOnRefresh` re-runs these on resize, so
-    // the pin length always matches the current content width.
-    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-
-    const ctx = gsap.context(() => {
-      gsap.to(track, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          // Matches the sticky navbar offset, same as Scene's top-[var(--nav-h)].
-          start: "top 3.75rem",
-          end: () => `+=${distance()}`,
-          pin: true,
-          pinSpacing: true,
-          scrub: 1,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          // Pinning takes the scrollbar away as a position cue. Without some
-          // readout, a side-scroll section reads as "the page has frozen".
-          onUpdate: (self) => {
-            if (barRef.current) {
-              barRef.current.style.transform = `scaleX(${self.progress})`;
-            }
-          },
-        },
-      });
-    }, section);
-
-    // Tabbing to a slide that is scrolled off-stage would otherwise focus
-    // something invisible — the pin means the page cannot scroll it into view
-    // on its own. Map the slide's horizontal offset back onto page scroll.
-    const onFocusIn = (event: FocusEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      const slide = Array.from(track.children).find((child) =>
-        child.contains(target),
-      ) as HTMLElement | undefined;
-      if (!slide) return;
-
-      const travel = distance();
-      const trigger = ScrollTrigger.getAll().find((t) => t.trigger === section);
-      if (!trigger || travel <= 0) return;
-
-      const progress = Math.min(1, Math.max(0, slide.offsetLeft / travel));
-      scrollWindowTo(trigger.start + progress * (trigger.end - trigger.start));
-    };
-
-    track.addEventListener("focusin", onFocusIn);
-    return () => {
-      track.removeEventListener("focusin", onFocusIn);
-      ctx.revert();
-    };
-  }, []);
-
-  return (
-    <div ref={sectionRef} className={cn("relative overflow-hidden", className)}>
-      <div
-        ref={trackRef}
-        className={cn(
-          // Under md this is a real scroller; at md and up GSAP translates it
-          // and the overflow must be visible or the transform gets clipped.
-          "no-scrollbar flex snap-x snap-mandatory overflow-x-auto md:overflow-x-visible",
-          trackClassName,
-        )}
-      >
-        {children}
-      </div>
-
-      {/* Desktop only — under md the native scroller keeps its own affordances. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-6 bottom-6 hidden h-px bg-outline-variant md:block"
-      >
-        <div
-          ref={barRef}
-          className="h-full origin-left scale-x-0 bg-primary"
-        />
-      </div>
-    </div>
-  );
-}
