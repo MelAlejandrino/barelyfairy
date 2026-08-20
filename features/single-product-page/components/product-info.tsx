@@ -1,86 +1,73 @@
 import { PortableText } from "@portabletext/react";
-import { getDisplayPrice } from "@/lib/utils";
+import { BUTTON, META } from "@/components/shared/section";
+import { FB_LINK } from "@/lib/constant";
+import { cn } from "@/lib/utils";
 import type { Product } from "@/types/products";
-import ProductTags from "./product-tags";
 
-interface ProductInfoProps {
-  product: Product;
-  /**
-   * Which half to render. The mobile layout puts the price directly under the
-   * title — above the image rail — and everything else below it, so the two
-   * halves are placed separately there. Desktop renders the whole column into
-   * its sticky panel and leaves this unset.
-   */
-  only?: "price" | "details";
-}
-
-export default function ProductInfo({ product, only }: ProductInfoProps) {
-  const displayPrice = getDisplayPrice(product);
-  const showPrice = only !== "details";
-  const showDetails = only !== "price";
-
+/**
+ * The details column: variants, description, tags, and the one action.
+ *
+ * The price is not repeated here — it is stated once, in the masthead, directly
+ * under the title where it belongs. This column is what you read after you have
+ * decided to keep looking, and it ends with the message link because that is the
+ * checkout on this site.
+ */
+export default function ProductInfo({ product }: { product: Product }) {
   return (
     <div className="flex flex-col gap-10">
-      {showPrice && displayPrice && (
+      {product.hasVariants && !!product.variants?.length && (
         <div>
-          <p className="mb-2 font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
-            Price
+          <p className={META}>Variants</p>
+          <dl className="mt-4">
+            {product.variants.map((v) => (
+              <div
+                key={v.name}
+                className="flex items-baseline justify-between gap-6 border-b border-outline-variant py-3"
+              >
+                <dt className="text-sm text-on-surface capitalize">{v.name}</dt>
+                <dd className="font-mono text-sm text-on-surface tabular-nums">
+                  ₱{v.price}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {product.description && (
+        <div>
+          <p className={META}>
+            About this piece
           </p>
-          <p className="font-serif text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-0.02em] text-on-surface">
-            {displayPrice}
+          <div className="prose prose-sm mt-4 max-w-[54ch] text-on-surface-variant prose-headings:font-serif prose-headings:text-on-surface prose-p:leading-[1.75] prose-p:text-on-surface-variant prose-strong:text-on-surface prose-a:text-primary prose-li:text-on-surface-variant">
+            <PortableText value={product.description} />
+          </div>
+        </div>
+      )}
+
+      {!!product.tags?.length && (
+        <div>
+          <p className={META}>Tagged</p>
+          <p className={cn(META, "mt-3 text-on-surface")}>
+            {product.tags.join(" · ")}
           </p>
         </div>
       )}
 
-      {showDetails && (
-        <>
-          {/* §8.3 — variants as a zebra-striped readout, mono values stay aligned */}
-          {product.hasVariants && !!product.variants?.length && (
-            <div>
-              <p className="mb-3 font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
-                Variants
-              </p>
-              <div className="overflow-hidden rounded-sm border border-outline-variant">
-                {product.variants.map((v, i) => (
-                  <div
-                    key={v.name}
-                    className={`flex items-center justify-between px-4 py-3 text-sm ${
-                      i % 2
-                        ? "bg-surface-container-low"
-                        : "bg-surface-container-lowest"
-                    }`}
-                  >
-                    <span className="text-on-surface capitalize">{v.name}</span>
-                    <span className="font-mono text-on-surface tabular-nums">
-                      ₱{v.price}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {product.description && (
-            <div>
-              <p className="mb-3 font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
-                About this piece
-              </p>
-              <div className="prose prose-sm max-w-none text-on-surface-variant prose-headings:font-serif prose-headings:text-on-surface prose-p:leading-relaxed prose-p:text-on-surface-variant prose-strong:text-on-surface prose-a:text-primary prose-li:text-on-surface-variant">
-                <PortableText value={product.description} />
-              </div>
-            </div>
-          )}
-
-          {!!product.tags?.length && (
-            <div>
-              <p className="mb-3 font-mono text-[11px] tracking-[0.05em] text-on-surface-variant uppercase">
-                Tagged
-              </p>
-              <ProductTags tags={product.tags} />
-            </div>
-          )}
-        </>
-      )}
+      <div className="border-t border-outline-variant pt-8">
+        <a
+          href={FB_LINK}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={BUTTON}
+        >
+          Message me about this piece
+        </a>
+        <p className="mt-4 max-w-[38ch] text-sm leading-[1.7] text-on-surface-variant">
+          Made to order — tell me the colours or the occasion and I&apos;ll
+          confirm the timing with you.
+        </p>
+      </div>
     </div>
   );
 }

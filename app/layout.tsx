@@ -3,12 +3,10 @@ import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/shared/navbar";
 import Footer from "@/components/shared/footer";
-import BackToTop from "@/components/shared/back-to-top";
-import SmoothScroll from "@/components/shared/smooth-scroll";
 import { SITE_URL } from "@/lib/constant";
 
-// Display face. 400 only by design — never apply font-weight to font-serif,
-// the browser will synthesise a fake bold and wreck the contrast.
+// Display face. 400 only by design — never apply a font-weight utility to
+// font-serif, the browser will synthesise a fake bold and wreck the contrast.
 // Swap candidates that need no other change: Bodoni_Moda, Playfair_Display.
 const display = Instrument_Serif({
   subsets: ["latin"],
@@ -81,11 +79,18 @@ export default function RootLayout({
       className={`${display.variable} ${geist.variable} ${geistMono.variable}`}
     >
       <body className="flex min-h-svh flex-col">
-        <SmoothScroll />
+        {/* Keyboard users land here first: one link, then the page. */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-on-primary"
+        >
+          Skip to content
+        </a>
         <Navbar />
-        <div className="flex-1">{children}</div>
+        <div id="main" className="flex-1">
+          {children}
+        </div>
         <Footer />
-        <BackToTop />
       </body>
     </html>
   );

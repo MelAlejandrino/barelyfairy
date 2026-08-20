@@ -1,103 +1,53 @@
-"use client";
-
-import { Scene, SceneLayer } from "@/components/shared/scroll";
-
-const QUOTE = [
-  "I started crocheting because I",
-  "wanted a flower that wouldn't die",
-  "on my desk. Nine hundred stitches",
-  "later I had one.",
-];
-
-const CODA = ["I've been making them for", "other people ever since."];
+import Image from "next/image";
+import { Eyebrow, Section, META } from "@/components/shared/section";
+import { cn } from "@/lib/utils";
 
 /**
- * (02). Pinned for 2.4 screens. The quote assembles line by line across the
- * first two thirds of the track — the extra scroll distance IS the animation,
- * not empty space — then the whole block lifts away.
+ * (01) About, as a person rather than a set of statistics.
+ *
+ * One photograph, one paragraph in the display face, one signature. The
+ * paragraph is held to about 34 characters a line so it reads as a pull quote at
+ * every width, and the picture carries the weight the old animated background
+ * type used to.
  */
-export default function StudioNote() {
+export default function StudioNote({ imageUrl }: { imageUrl?: string }) {
   return (
-    <Scene
-      length={2.5}
-      stageClassName="flex items-center bg-inverse-surface px-6 text-inverse-on-surface"
-    >
-      {/* Background layer — the slowest thing in the scene */}
-      <div className="pointer-events-none absolute inset-0 z-0 flex items-center overflow-hidden select-none">
-        <SceneLayer x={[260, -260]} className="w-max">
-          <span
-            aria-hidden
-            className="block font-serif text-[26vw] leading-[1.15] whitespace-nowrap text-inverse-on-surface/[0.07]"
-          >
-            made by hand · made by hand · made by hand ·
-          </span>
-        </SceneLayer>
-      </div>
-
-      <div className="relative z-10 mx-auto w-full max-w-5xl">
-        <SceneLayer
-          range={[0, 0.2]}
-          y={[40, 0]}
-          opacity={[0, 1]}
-          className="mb-10"
-        >
-          <p className="font-mono text-[11px] tracking-[0.05em] text-inverse-on-surface/50 uppercase">
-            (02) — The studio
-          </p>
-        </SceneLayer>
-
-        <blockquote className="font-serif text-[clamp(1.75rem,5.5vw,4.25rem)] leading-[1.12] tracking-[-0.02em]">
-          {/* Each line owns its own slice of the timeline, so the quote writes
-              itself out as you scroll and un-writes as you scroll back. */}
-          {QUOTE.map((line, i) => (
-            <span key={line} className="block overflow-hidden pb-[0.14em]">
-              <SceneLayer
-                as="span"
-                range={[0.08 + i * 0.09, 0.28 + i * 0.09]}
-                y={[90, 0]}
-                opacity={[0, 1]}
-                className="block"
-              >
-                {line}
-              </SceneLayer>
-            </span>
-          ))}
-          {CODA.map((line, i) => (
-            <span key={line} className="block overflow-hidden pb-[0.14em]">
-              <SceneLayer
-                as="span"
-                range={[
-                  0.08 + (QUOTE.length + i) * 0.09,
-                  0.28 + (QUOTE.length + i) * 0.09,
-                ]}
-                y={[90, 0]}
-                opacity={[0, 1]}
-                className="block text-inverse-primary italic"
-              >
-                {line}
-              </SceneLayer>
-            </span>
-          ))}
-        </blockquote>
-
-        {/* Signature arrives last and drifts against the quote */}
-        <SceneLayer
-          range={[0.6, 1]}
-          y={[60, 0]}
-          opacity={[0, 1]}
-          className="mt-14"
-        >
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-inverse-on-surface/20 pt-5 font-mono text-[11px] tracking-[0.05em] uppercase">
-            <span className="text-inverse-on-surface">Mary</span>
-            <span className="text-inverse-on-surface/50">
-              Founder, maker, packer
-            </span>
-            <span className="ml-auto hidden text-inverse-on-surface/50 sm:inline">
-              Est. Philippines
-            </span>
+    <Section>
+      <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+        {imageUrl && (
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-container-low sm:aspect-[5/4] lg:col-span-5 lg:aspect-[4/5]">
+            <Image
+              src={imageUrl}
+              alt="A finished piece from the studio"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 40vw"
+            />
           </div>
-        </SceneLayer>
+        )}
+
+        <div className={imageUrl ? "lg:col-span-7" : "lg:col-span-8"}>
+          <Eyebrow>(01) — The studio</Eyebrow>
+
+          <blockquote className="mt-8 max-w-[34ch] font-serif text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.28] tracking-[-0.015em] text-on-surface">
+            I started crocheting because I wanted a flower that wouldn&apos;t
+            die on my desk. Nine hundred stitches later I had one.{" "}
+            <span className="text-primary italic">
+              I&apos;ve been making them for other people ever since.
+            </span>
+          </blockquote>
+
+          <div
+            className={cn(
+              META,
+              "mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-outline-variant pt-5",
+            )}
+          >
+            <span className="text-on-surface">Mary</span>
+            <span>Founder, maker, packer</span>
+          </div>
+        </div>
       </div>
-    </Scene>
+    </Section>
   );
 }

@@ -108,6 +108,16 @@ spacing:
 
 > This is the single source of truth for the WINDRUNNER design system. **Part I** defines the visual foundation — brand, color, typography, spacing, and base components (the token layer). **Part II** documents the systematic layout and interaction patterns used to build pages from those tokens (the implementation layer). Token values live in the frontmatter above and are referenced throughout by semantic name.
 
+## Amendments for Barely Fairy
+
+The storefront implements Part I as written. Three parts of Part II are deliberately **superseded** — read `CLAUDE.md` for what the site does instead:
+
+- **§17.5 (Back-to-top FAB)** — not used. The navbar is sticky, so there is always a way out of a long page, and nothing on the site floats above the grid. The site therefore ships **zero shadows**, not one.
+- **§18 (Motion & Animation System)** — there is no animation library, no scroll-triggered choreography, and no entrance animation of any kind. Motion is CSS transitions only, 200–300ms, on hover/focus/active state; the stylesheet declares no `@keyframes`. Reduced motion is handled once, globally, in `app/globals.css` rather than per component.
+- **§17.1 / §19 (Feature cards, card borders)** — a bordered card is the exception, not the container for every item. Products, categories and process steps sit directly on the page under a hairline; the photograph and the type carry them.
+
+Palette use is narrower than the token block: `surface`, three container steps, `on-surface`, `on-surface-variant`, `outline-variant` and `primary`. The secondary, tertiary and fixed ramps are unused.
+
 ---
 
 # Part I — Visual Foundation

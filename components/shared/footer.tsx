@@ -1,31 +1,46 @@
 import Link from "next/link";
 import { FB_LINK } from "@/lib/constant";
+import { cn } from "@/lib/utils";
+import { CONTAINER, META } from "./section";
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-outline-variant px-6 py-12">
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-sm text-on-surface-variant md:flex-row">
-        <p className="font-serif text-base text-on-surface">Barely Fairy</p>
-        <p className="font-mono text-[11px] tracking-[0.05em] uppercase">
-          Handmade in the Philippines
-        </p>
-        <div className="flex items-center gap-4 font-mono text-[11px] tracking-[0.05em] uppercase">
+    <footer className="border-t border-outline-variant py-14 md:py-20">
+      <div
+        className={cn(
+          CONTAINER,
+          "flex flex-col gap-10 md:flex-row md:items-end md:justify-between",
+        )}
+      >
+        <div>
+          <p className="font-serif text-2xl tracking-[-0.01em] text-on-surface">
+            Barely Fairy
+          </p>
+          <p className="mt-3 max-w-[36ch] text-sm leading-[1.7] text-on-surface-variant">
+            Handmade crochet by Mary. Made to order in the Philippines, one
+            piece at a time.
+          </p>
+        </div>
+
+        <nav aria-label="Footer" className={cn(META, "flex flex-col gap-3")}>
           <Link
             href="/products"
-            className="transition-colors hover:text-on-surface"
+            className="w-fit transition-colors duration-200 hover:text-on-surface"
           >
-            Catalog
+            Catalogue
           </Link>
           <a
             href={FB_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-on-surface"
+            className="w-fit transition-colors duration-200 hover:text-on-surface"
           >
             Facebook
           </a>
-          <span>© {new Date().getFullYear()}</span>
-        </div>
+          <span className="text-on-surface-variant">
+            © {new Date().getFullYear()}
+          </span>
+        </nav>
       </div>
     </footer>
   );
